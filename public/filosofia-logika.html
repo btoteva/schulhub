@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логика · Какво научих досега?</title>
+<style>
+:root {
+  --bg: #e8eef4;
+  --paper: #fbfcfe;
+  --ink: #152033;
+  --muted: #5f6f84;
+  --line: #d7e0ea;
+  --accent: #1f4f7a;
+  --accent-soft: #e7f0f8;
+  --ok: #157a45;
+  --ok-bg: #e8f7ee;
+  --bad: #b42318;
+  --bad-bg: #fdeceb;
+  --shadow: 0 14px 36px rgba(21, 32, 51, .08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 18px/1.55 "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, #d9e7f5 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 0%, #dfe8f0 0%, transparent 50%),
+    var(--bg);
+}
+.app {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 18px 16px 48px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pill {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 8px 12px;
+  border-radius: 999px;
+}
+.score-live {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 15px;
+}
+button.reset-top {
+  appearance: none;
+  border: 1px solid #d7b4b0;
+  background: #fff7f6;
+  color: #8a3a34;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: 700 13px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+button.reset-top:hover { background: #fdeceb; }
+.hero {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px 18px 14px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: clamp(24px, 4.5vw, 34px);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.hero p { margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.nav-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.nav-nums button {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: 800 15px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+  padding: 0;
+}
+.nav-nums button:hover { border-color: #9bb4cc; }
+.nav-nums button.current {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(31, 79, 122, .18);
+}
+.nav-nums button.ok {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.nav-nums button.bad {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+.nav-nums button.current.ok,
+.nav-nums button.current.bad {
+  color: #fff;
+}
+.nav-nums button.current.ok { background: var(--ok); border-color: var(--ok); }
+.nav-nums button.current.bad { background: var(--bad); border-color: var(--bad); }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.legend span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px solid var(--line);
+  background: #fff;
+}
+.legend .l-ok::before { border-color: var(--ok); background: var(--ok-bg); }
+.legend .l-bad::before { border-color: var(--bad); background: var(--bad-bg); }
+.legend .l-cur::before { border-color: var(--accent); background: var(--accent); }
+.progress {
+  margin-top: 12px;
+  height: 8px;
+  background: #e4ebf2;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #1f4f7a, #3d7eb0);
+  border-radius: inherit;
+  transition: width .25s ease;
+}
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.qnum {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.qtext {
+  margin: 0 0 16px;
+  font-size: clamp(19px, 3.4vw, 23px);
+  font-weight: 750;
+  line-height: 1.35;
+}
+.examples { display: grid; gap: 10px; margin: 0 0 16px; }
+.ex {
+  background: #f3f7fb;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  color: #314255;
+}
+.ex b { color: var(--ink); }
+.choices { display: grid; gap: 10px; }
+.choice {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .08s;
+}
+.choice:hover:not(:disabled) { border-color: #9bb4cc; }
+.choice:active:not(:disabled) { transform: scale(.99); }
+.choice .mark {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  margin-right: 10px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #eef3f8;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 800;
+  vertical-align: middle;
+}
+.choice.selected { border-color: var(--accent); background: var(--accent-soft); }
+.choice.correct { border-color: var(--ok); background: var(--ok-bg); }
+.choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.choice:disabled { cursor: default; }
+.feedback {
+  display: none;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--ok-bg); color: var(--ok); }
+.feedback.bad { background: var(--bad-bg); color: var(--bad); }
+.feedback .why {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+.scheme {
+  display: inline-block;
+  margin: 8px 12px 4px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  font: 700 16px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: var(--ink);
+  white-space: pre;
+  vertical-align: top;
+  text-align: center;
+  min-width: 7.5em;
+}
+.scheme-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--muted);
+  margin: 8px 0 2px;
+}
+.schemes { margin-top: 4px; }
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+button.primary, button.ghost {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); color: #fff; }
+button.primary:disabled { opacity: .45; cursor: default; }
+button.ghost { background: #e8eef5; color: var(--ink); }
+.result h2 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 5vw, 38px);
+  letter-spacing: -.03em;
+}
+.result .big {
+  font-size: clamp(42px, 8vw, 64px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+  margin: 8px 0 4px;
+}
+.result .note { color: var(--muted); margin: 0 0 18px; }
+.review { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.review li {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: #f7fafc;
+}
+.review li.ok {
+  border-color: #9fd0b0;
+  background: var(--ok-bg);
+}
+.review li.bad {
+  border-color: #f0b4ae;
+  background: var(--bad-bg);
+}
+.review li.open {
+  border-style: dashed;
+  color: var(--muted);
+}
+.review .rq {
+  font-weight: 750;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.review .ra {
+  font-weight: 650;
+}
+.review li.ok .ra { color: var(--ok); }
+.review li.bad .ra { color: var(--bad); }
+.review .rr {
+  margin-top: 4px;
+  font-weight: 650;
+  color: var(--ok);
+}
+.review .rw {
+  margin-top: 6px;
+  font-weight: 550;
+  color: var(--ink);
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.review .scheme {
+  margin-top: 6px;
+}
+.review .tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+.review li.ok .tag { background: #cfeedd; color: var(--ok); }
+.review li.bad .tag { background: #f8d4d0; color: var(--bad); }
+.review li.open .tag { background: #e8eef5; color: var(--muted); }
+.hidden { display: none !important; }
+@media (max-width: 520px) {
+  .app { padding: 12px 12px 36px; }
+  .card, .hero { padding: 16px; border-radius: 18px; }
+  .choice { padding: 12px 13px; }
+  .nav-nums button { width: 36px; height: 36px; border-radius: 10px; font-size: 14px; }
+}
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <div class="top-left">
+        <span class="pill">Философия · Логика</span>
+        <button type="button" class="reset-top" id="reset-top" title="Нулира всички отговори">Отначало</button>
+      </div>
+      <span class="score-live" id="live">0 / 20 отговорени</span>
+    </div>
+
+    <section class="hero" id="intro">
+      <h1>Какво научих досега?</h1>
+      <p>Избери отговор и натисни „Провери“. Можеш да прескочиш въпрос и да се върнеш по номерчетата горе.</p>
+      <div class="nav-nums" id="nav" aria-label="Номера на въпросите"></div>
+      <div class="legend">
+        <span class="l-cur">текущ</span>
+        <span class="l-ok">верен</span>
+        <span class="l-bad">грешен</span>
+        <span>без отговор</span>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+    </section>
+
+    <section class="card" id="quiz"></section>
+    <section class="card result hidden" id="done"></section>
+  </div>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "Философската наука, която изследва формите и закономерностите на мисленето, се нарича:",
+    choices: ["етика", "психология", "логика", "гносеология"],
+    answer: 2,
+    why: "Логиката изучава формите и законите на правилното мислене."
+  },
+  {
+    q: "Кой философ се приема за основоположник на логиката?",
+    choices: ["Платон", "Сократ", "Аристотел", "Питагор"],
+    answer: 2,
+    why: "Аристотел систематизира логиката в своите аналитики."
+  },
+  {
+    q: "Какво представлява логическият закон?",
+    choices: [
+      "случайна връзка между мислите ни",
+      "интуитивна връзка между мислите ни",
+      "несигурна връзка между мислите ни",
+      "всеобща връзка между мислите ни"
+    ],
+    answer: 3,
+    why: "Логическият закон е необходима, всеобща връзка между мислите."
+  },
+  {
+    q: "Съдържание на понятието е:",
+    choices: [
+      "свойствата на предметите от даден вид",
+      "отношения между обемите на понятията",
+      "отношения между съдържанието на понятията",
+      "отношения между понятията"
+    ],
+    answer: 0,
+    why: "Съдържанието са признаците (свойствата), мислени в понятието."
+  },
+  {
+    q: "Понятието „кентавър“ по обем е:",
+    choices: ["единично", "общо", "с нулев обем", "разделително"],
+    answer: 2,
+    why: "Кентавърът не съществува реално — обемът му е нулев."
+  },
+  {
+    q: "Понятието „справедливост“ по съдържание е:",
+    choices: ["съотносително", "безотносително", "конкретно", "абстрактно"],
+    answer: 3,
+    why: "Справедливостта е абстрактно понятие — мислим свойство, отделено от конкретни предмети."
+  },
+  {
+    q: "Познавателната стойност на съждението може да бъде:",
+    choices: [
+      "красиво и грозно",
+      "истинно или неистинно",
+      "успешно и неуспешно",
+      "добро и зло"
+    ],
+    answer: 1,
+    why: "Съждението утвърждава или отрича нещо и затова е истинно или неистинно."
+  },
+  {
+    q: "Кои от изброените понятия НЕ са елементи на умозаключението?",
+    choices: ["правила", "предпоставки", "заключение", "въпрос"],
+    answer: 3,
+    why: "Умозаключението има предпоставки, заключение и правила — въпросът не е негов елемент."
+  },
+  {
+    q: "Кое от посочените понятия се дефинира като „изказване, в което се утвърждава или отрича нещо за нещо“?",
+    choices: ["умозаключение", "съждение", "понятие", "силогизъм"],
+    answer: 1,
+    why: "Това е определението за съждение."
+  },
+  {
+    q: "Понятието, съждението и умозаключението са:",
+    choices: [
+      "основни езикови форми",
+      "основни физически формули",
+      "основни математически формули",
+      "основни форми на мисленето"
+    ],
+    answer: 3,
+    why: "Трите основни форми на мисленето са понятие, съждение и умозаключение."
+  },
+  {
+    q: "Какъв извод следва от предпоставките „Всички свободни хора не са роби“ и „Някои земеделци са свободни хора“?",
+    choices: [
+      "Някои земеделци не са роби.",
+      "Всички земеделци са роби.",
+      "Всички земеделци са свободни хора.",
+      "Нито един земеделец не е роб."
+    ],
+    answer: 0,
+    why: "От частта земеделци, които са свободни хора, следва, че някои земеделци не са роби."
+  },
+  {
+    q: "Кое от посочените понятия НЕ е логически съюз, който свързва две прости съждения в едно сложно?",
+    choices: ["конюнкция", "корелация", "дизюнкция", "импликация"],
+    answer: 1,
+    why: "Конюнкция, дизюнкция и импликация са логически съюзи. Корелацията не е."
+  },
+  {
+    q: "Обем на понятието са:",
+    choices: [
+      "признаците, които се мислят в него",
+      "предметите, които се мислят в него",
+      "звуците, които се произнасят при изговарянето му",
+      "другите понятия, които са свързани с него"
+    ],
+    answer: 1,
+    why: "Обемът са предметите (класьт), мислени в понятието. Признаците са съдържанието."
+  },
+  {
+    q: "С помощта на коя форма на мисълта достигаме до ново знание?",
+    choices: ["умозаключение", "съждение", "понятие", "изречение"],
+    answer: 0,
+    why: "Чрез умозаключението от познато знание извеждаме ново."
+  },
+  {
+    q: "Ако е истинно съждението „Всички кардиолози са лекари“, то кое от изброените съждения ще бъде истинно?",
+    choices: [
+      "Нито един лекар не е кардиолог.",
+      "Някои лекари не са кардиолози.",
+      "Някои лекари са кардиолози.",
+      "Някои кардиолози са педиатри."
+    ],
+    answer: 2,
+    why: "От „Всички S са P“ с необходимост следва „Някои P са S“ — някои лекари са кардиолози."
+  },
+  {
+    q: "Коя характеристика е вярна по отношение на индуктивния извод?",
+    choices: [
+      "еднакъв е по общност с предпоставките",
+      "винаги е истинен",
+      "съдържа знание с по-ниска степен на общност от предпоставките",
+      "съдържа знание с по-висока степен на общност от предпоставките"
+    ],
+    answer: 3,
+    why: "Индукцията върви от частното към по-общото знание."
+  },
+  {
+    q: "Сложното съждение „Всеки човек или е морален, или не е морален“ е създадено с помощта на логическата операция:",
+    choices: ["импликация", "конюнкция", "еквивалентност", "дизюнкция"],
+    answer: 3,
+    why: "„Или… или…“ е дизюнкция (тук изключваща)."
+  },
+  {
+    q: "Според степента на общност на знанието в предпоставките спрямо степента на общност на знанието в извода умозаключенията се делят на:",
+    choices: [
+      "дедуктивни, индуктивни, традуктивни",
+      "дедуктивни, индуктивни, противоречиви",
+      "дедуктивни, аналитични, синтетични",
+      "истинни, неистинни, точни"
+    ],
+    answer: 0,
+    why: "Делението е дедукция, индукция и традукция (еднаква общност)."
+  },
+  {
+    q: "Изводът в дедуктивните умозаключения е:",
+    choices: [
+      "съждение, което съдържа знание с по-ниска степен на общност от предпоставките",
+      "съждение, което съдържа знание с по-висока степен на общност от предпоставките",
+      "съждение, което съдържа знание с еднаква степен на общност със знанието в предпоставките",
+      "не е съждение"
+    ],
+    answer: 0,
+    why: "Дедукцията извежда по-частно знание от по-общите предпоставки."
+  },
+  {
+    q: "Какъв вид умозаключителни схеми са използвани в предложените примери?",
+    examples: [
+      {
+        title: "Пример А",
+        text: "Ако постъпя в университет А, ще получа добро образование. Ако постъпя в университет Б, също ще получа добро образование. Ще постъпя в университет А или в университет Б. Аз ще получа добро образование."
+      },
+      {
+        title: "Пример Б",
+        text: "Ако Петър е болен, той ще има температура. Петър няма температура. Петър не е болен."
+      }
+    ],
+    choices: [
+      "А: проста конструктивна дилема; Б: проста деструктивна дилема",
+      "А: проста деструктивна дилема; Б: проста конструктивна дилема",
+      "А: индукция; Б: аналогия",
+      "А: конюнкция; Б: импликация"
+    ],
+    answer: 0,
+    why: "А е проста конструктивна дилема; Б е проста деструктивна дилема.",
+    whyHtml:
+      '<div class="schemes">' +
+      '<span class="scheme-label">Пример А — проста конструктивна дилема</span>' +
+      '<div class="scheme">A → C\nB → C\nA ∨ B\n─────\n   C</div>' +
+      '<span class="scheme-label">Пример Б — проста деструктивна дилема</span>' +
+      '<div class="scheme">A → B\nA → C\nB̅ ∨ C̅\n─────\n  A̅</div>' +
+      "</div>"
+  }
+];
+
+const LETTERS = ["А", "Б", "В", "Г"];
+const quiz = document.getElementById("quiz");
+const done = document.getElementById("done");
+const live = document.getElementById("live");
+const bar = document.getElementById("bar");
+const nav = document.getElementById("nav");
+const intro = document.getElementById("intro");
+
+const state = {
+  i: 0,
+  selected: null,
+  // answers[i] = { choice, correct } once checked
+  answers: QUESTIONS.map(function () { return null; })
+};
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function whyHtml(item) {
+  if (item.whyHtml) return item.whyHtml;
+  return escapeHtml(item.why || "");
+}
+
+function answeredCount() {
+  return state.answers.filter(Boolean).length;
+}
+
+function correctCount() {
+  return state.answers.filter(function (a) { return a && a.correct; }).length;
+}
+
+function unansweredIndexes() {
+  const list = [];
+  for (var i = 0; i < QUESTIONS.length; i++) {
+    if (!state.answers[i]) list.push(i);
+  }
+  return list;
+}
+
+function updateChrome() {
+  const total = QUESTIONS.length;
+  const doneN = answeredCount();
+  live.textContent = doneN + " / " + total + " отговорени · " + correctCount() + " верни";
+  bar.style.width = ((doneN / total) * 100) + "%";
+  renderNav();
+}
+
+function renderNav() {
+  nav.innerHTML = QUESTIONS.map(function (_q, idx) {
+    var cls = [];
+    if (idx === state.i && done.classList.contains("hidden")) cls.push("current");
+    var ans = state.answers[idx];
+    if (ans) cls.push(ans.correct ? "ok" : "bad");
+    return '<button type="button" data-i="' + idx + '" class="' + cls.join(" ") + '" aria-label="Въпрос ' + (idx + 1) + '">' + (idx + 1) + "</button>";
+  }).join("");
+  nav.querySelectorAll("button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      goTo(Number(btn.getAttribute("data-i")));
+    });
+  });
+}
+
+function goTo(index) {
+  if (index < 0 || index >= QUESTIONS.length) return;
+  state.i = index;
+  state.selected = null;
+  done.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  intro.classList.remove("hidden");
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function nextUnanswered(from) {
+  var open = unansweredIndexes();
+  if (!open.length) return -1;
+  for (var i = 0; i < open.length; i++) {
+    if (open[i] > from) return open[i];
+  }
+  return open[0];
+}
+
+function renderQuestion() {
+  var item = QUESTIONS[state.i];
+  var saved = state.answers[state.i];
+  state.selected = saved ? saved.choice : null;
+  updateChrome();
+
+  var examples = "";
+  if (item.examples) {
+    examples = '<div class="examples">' + item.examples.map(function (ex) {
+      return '<div class="ex"><b>' + escapeHtml(ex.title) + '.</b> ' + escapeHtml(ex.text) + "</div>";
+    }).join("") + "</div>";
+  }
+
+  var locked = !!saved;
+  quiz.innerHTML =
+    '<div class="qnum">Въпрос ' + (state.i + 1) + " от " + QUESTIONS.length + "</div>" +
+    '<p class="qtext">' + escapeHtml(item.q) + "</p>" +
+    examples +
+    '<div class="choices" id="choices">' +
+    item.choices.map(function (c, idx) {
+      var cls = ["choice"];
+      if (locked) {
+        if (idx === item.answer) cls.push("correct");
+        if (idx === saved.choice && !saved.correct) cls.push("wrong");
+      } else if (state.selected === idx) {
+        cls.push("selected");
+      }
+      return '<button type="button" class="' + cls.join(" ") + '" data-i="' + idx + '"' +
+        (locked ? " disabled" : "") + ">" +
+        '<span class="mark">' + LETTERS[idx] + "</span>" + escapeHtml(c) +
+        "</button>";
+    }).join("") +
+    "</div>" +
+    '<div class="feedback' + (locked ? " show " + (saved.correct ? "ok" : "bad") : "") + '" id="feedback">' +
+    (locked
+      ? (saved.correct ? "Вярно!" : "Грешно. Верният отговор е " + LETTERS[item.answer] + ".") +
+        '<span class="why">' + whyHtml(item) + "</span>"
+      : "") +
+    "</div>" +
+    '<div class="actions">' +
+    (locked
+      ? ""
+      : '<button type="button" class="primary" id="check" disabled>Провери</button>') +
+    '<button type="button" class="ghost" id="skip">Прескочи</button>' +
+    '<button type="button" class="ghost" id="next">Напред</button>' +
+    '<button type="button" class="ghost" id="finish">Към резултата</button>' +
+    "</div>";
+
+  if (!locked) {
+    quiz.querySelectorAll(".choice").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.selected = Number(btn.getAttribute("data-i"));
+        quiz.querySelectorAll(".choice").forEach(function (b) { b.classList.remove("selected"); });
+        btn.classList.add("selected");
+        document.getElementById("check").disabled = false;
+      });
+    });
+    document.getElementById("check").addEventListener("click", checkAnswer);
+  }
+
+  document.getElementById("skip").addEventListener("click", function () {
+    var n = nextUnanswered(state.i);
+    if (n === -1) {
+      showResult();
+      return;
+    }
+    if (n === state.i) {
+      // only this one left unanswered — stay, or jump to first unanswered if somehow same
+      var open = unansweredIndexes().filter(function (x) { return x !== state.i; });
+      if (open.length) goTo(open[0]);
+      else showResult();
+      return;
+    }
+    goTo(n);
+  });
+
+  document.getElementById("next").addEventListener("click", function () {
+    if (state.i >= QUESTIONS.length - 1) {
+      var open = unansweredIndexes();
+      if (open.length) goTo(open[0]);
+      else showResult();
+      return;
+    }
+    goTo(state.i + 1);
+  });
+
+  document.getElementById("finish").addEventListener("click", showResult);
+}
+
+function checkAnswer() {
+  if (state.answers[state.i] || state.selected == null) return;
+  var item = QUESTIONS[state.i];
+  var ok = state.selected === item.answer;
+  state.answers[state.i] = { choice: state.selected, correct: ok };
+  renderQuestion();
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  intro.classList.add("hidden");
+  done.classList.remove("hidden");
+  updateChrome();
+  bar.style.width = "100%";
+
+  var total = QUESTIONS.length;
+  var doneN = answeredCount();
+  var okN = correctCount();
+  var open = unansweredIndexes();
+  var wrongIdx = [];
+  state.answers.forEach(function (a, idx) {
+    if (a && !a.correct) wrongIdx.push(idx);
+  });
+
+  var reviewHtml = '<p class="note">Резюме на отговорите:</p><ul class="review">' +
+    QUESTIONS.map(function (item, idx) {
+      var a = state.answers[idx];
+      var right = LETTERS[item.answer] + ") " + item.choices[item.answer];
+      if (!a) {
+        return '<li class="open"><span class="tag">Без отговор</span>' +
+          '<div class="rq">' + (idx + 1) + ". " + escapeHtml(item.q) + "</div>" +
+          '<div class="ra">Твой отговор: —</div>' +
+          '<div class="rr">Верен отговор: ' + escapeHtml(right) + "</div></li>";
+      }
+      var yours = LETTERS[a.choice] + ") " + item.choices[a.choice];
+      if (a.correct) {
+        return '<li class="ok"><span class="tag">Вярно</span>' +
+          '<div class="rq">' + (idx + 1) + ". " + escapeHtml(item.q) + "</div>" +
+          '<div class="ra">Отговор: ' + escapeHtml(yours) + "</div></li>";
+      }
+      return '<li class="bad"><span class="tag">Грешно</span>' +
+        '<div class="rq">' + (idx + 1) + ". " + escapeHtml(item.q) + "</div>" +
+        '<div class="ra">Твой отговор: ' + escapeHtml(yours) + "</div>" +
+        '<div class="rr">Верен отговор: ' + escapeHtml(right) + "</div>" +
+        '<div class="rw">' + whyHtml(item) + "</div></li>";
+    }).join("") +
+    "</ul>";
+
+  done.innerHTML =
+    "<h2>Резултат</h2>" +
+    '<div class="big">' + okN + " / " + total + "</div>" +
+    "<p class=\"note\">" + doneN + " отговорени · " +
+    (doneN ? Math.round((okN / doneN) * 100) : 0) + "% верни от проверените" +
+    (open.length ? " · " + open.length + " без отговор" : "") +
+    "</p>" +
+    '<div class="actions">' +
+    '<button type="button" class="primary" id="again">Отначало</button>' +
+    (open.length ? '<button type="button" class="ghost" id="back-open">Към неотговорените</button>' : "") +
+    (wrongIdx.length ? '<button type="button" class="ghost" id="back-wrong">Към грешните</button>' : "") +
+    '<button type="button" class="ghost" id="back-quiz">Към въпросите</button>' +
+    "</div>" +
+    reviewHtml;
+
+  intro.classList.remove("hidden");
+  renderNav();
+
+  document.getElementById("again").addEventListener("click", function () {
+    state.answers = QUESTIONS.map(function () { return null; });
+    goTo(0);
+  });
+  var backOpen = document.getElementById("back-open");
+  if (backOpen) {
+    backOpen.addEventListener("click", function () { goTo(open[0]); });
+  }
+  var backWrong = document.getElementById("back-wrong");
+  if (backWrong) {
+    backWrong.addEventListener("click", function () { goTo(wrongIdx[0]); });
+  }
+  document.getElementById("back-quiz").addEventListener("click", function () {
+    goTo(state.i);
+  });
+  live.textContent = doneN + " / " + total + " отговорени · " + okN + " верни";
+}
+
+function resetQuiz() {
+  if (answeredCount() && !window.confirm("Да нулирам теста и да започна отначало?")) return;
+  state.answers = QUESTIONS.map(function () { return null; });
+  goTo(0);
+}
+
+document.getElementById("reset-top").addEventListener("click", resetQuiz);
+
+goTo(0);
+</script>
+</body>
+</html>

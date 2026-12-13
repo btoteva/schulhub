@@ -22,6 +22,8 @@
     { "source": "/api/varna/stops", "destination": "/api/health?varna=stops" },
     { "source": "/api/varna/lines/:id", "destination": "/api/health?varna=line&id=:id" },
     { "source": "/api/varna/lines", "destination": "/api/health?varna=lines" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/filosofia-logika.html", "destination": "/filosofia-logika.html" },
+    { "source": "/filosofia-logika", "destination": "/filosofia-logika.html" },
+    { "source": "/((?!api/|filosofia-logika).*)", "destination": "/index.html" }
   ]
 }
