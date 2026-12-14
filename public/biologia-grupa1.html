@@ -292,18 +292,22 @@ const QUESTIONS = [
     ],
     explain: `<h3>Решение</h3>
       <p>A = дълги уши, a = къси; B = черен, b = бял.</p>
-      <ul>
-        <li>♀ бял, дълги, хетерозиготен по A → <code>Aabb</code></li>
-        <li>♂ бял, къси → <code>aabb</code></li>
-      </ul>
-      <p>Гамети: ♀ <code>Ab</code>, <code>ab</code>; ♂ <code>ab</code>.</p>
+      <p>♀ <code>Aabb</code> (бял, дълги, хетерозиготен по A); ♂ <code>aabb</code> (бял, къси).</p>
+      <p>Гамети: ♀ → <code>Ab</code> и <code>ab</code>; ♂ → само <code>ab</code>.</p>
       <table class="punnett">
-        <tr><th></th><th>ab</th></tr>
-        <tr><th>Ab</th><td>Aabb — дълги бели</td></tr>
-        <tr><th>ab</th><td>aabb — къси бели</td></tr>
+        <tr><th></th><th>ab (♂)</th></tr>
+        <tr><th>Ab (♀)</th><td><code>Aabb</code></td></tr>
+        <tr><th>ab (♀)</th><td><code>aabb</code></td></tr>
       </table>
-      <p>Генотипове и фенотипове: <strong>1 : 1</strong>.</p>
-      <p>Гамети = полови клетки (какво алелно съдържание носят).</p>`
+      <p><strong>Разпадане</strong> = в какво отношение се разделят потомците.</p>
+      <p><strong>По генотип:</strong> две групи генотипове — <code>Aabb</code> и <code>aabb</code>, по равно → <strong>Aabb : aabb = 1 : 1</strong>.</p>
+      <p><strong>По фенотип:</strong></p>
+      <ul>
+        <li><code>Aabb</code> → дълги уши, бял цвят</li>
+        <li><code>aabb</code> → къси уши, бял цвят</li>
+      </ul>
+      <p>Пак две групи, по равно → <strong>дълги бели : къси бели = 1 : 1</strong>.</p>
+      <p>Цветът при всички е бял (<code>bb</code>), затова разликата е само по ушите.</p>`
   },
   {
     id: 6,
