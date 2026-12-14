@@ -291,28 +291,23 @@ const QUESTIONS = [
       { key: "n", label: "Разпадане (генотипове и отношение)", hint: "Aabb : aabb = 1:1" }
     ],
     explain: `<h3>Решение</h3>
-      <p><strong>1) Родители</strong></p>
+      <p>A = дълги уши, a = къси; B = черен, b = бял.</p>
+      <p>♀ <code>Aabb</code> (бял, дълги, хетерозиготен по A); ♂ <code>aabb</code> (бял, къси).</p>
+      <p>Гамети: ♀ → <code>Ab</code> и <code>ab</code>; ♂ → само <code>ab</code>.</p>
+      <table class="punnett">
+        <tr><th></th><th>ab (♂)</th></tr>
+        <tr><th>Ab (♀)</th><td><code>Aabb</code></td></tr>
+        <tr><th>ab (♀)</th><td><code>aabb</code></td></tr>
+      </table>
+      <p><strong>Разпадане</strong> = в какво отношение се разделят потомците.</p>
+      <p><strong>По генотип:</strong> <code>Aabb : aabb = 1 : 1</code></p>
+      <p><strong>По фенотип:</strong></p>
       <ul>
-        <li>Майка: бели + дълги уши + хетерозиготна по A → <code>Aabb</code></li>
-        <li>Баща: бели + къси уши → <code>aabb</code></li>
+        <li><code>Aabb</code> → дълги уши, бял цвят</li>
+        <li><code>aabb</code> → къси уши, бял цвят</li>
       </ul>
-      <p><strong>2) Какво дават на малките</strong></p>
-      <ul>
-        <li>Майката дава или <code>Ab</code>, или <code>ab</code></li>
-        <li>Бащата винаги дава <code>ab</code></li>
-      </ul>
-      <p><strong>3) Какви малки се раждат</strong> (ако се родят 2 малки от двата вида):</p>
-      <ul>
-        <li>малкото с гени <code>Aabb</code> → <em>изглежда</em> бяло с дълги уши</li>
-        <li>малкото с гени <code>aabb</code> → <em>изглежда</em> бяло с къси уши</li>
-      </ul>
-      <p><strong>4) Какво значи „разпадане 1 : 1“</strong></p>
-      <p>На всеки 2 малки: <strong>1</strong> е от първия вид и <strong>1</strong> от втория.</p>
-      <ul>
-        <li><strong>по генотип</strong> (какво пише в гените): <code>Aabb</code> : <code>aabb</code> = 1 : 1</li>
-        <li><strong>по фенотип</strong> (как изглеждат): дълги бели : къси бели = 1 : 1</li>
-      </ul>
-      <p>Тоест половината малки са дългоухи бели, половината — късоухи бели.</p>`
+      <p><strong>дълги бели : къси бели = 1 : 1</strong></p>
+      <p>Цветът при всички е бял (<code>bb</code>), затова разликата е само по ушите.</p>`
   },
   {
     id: 6,
