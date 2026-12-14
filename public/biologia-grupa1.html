@@ -370,13 +370,28 @@ const QUESTIONS = [
       b: "IᴬI⁰ (хетерозигота)"
     },
     explain: `<h3>Решение</h3>
-      <p>Алели: I<sup>A</sup>, I<sup>B</sup>, I<sup>0</sup>.</p>
-      <p>За група <strong>А</strong> трябва поне едно I<sup>A</sup> и без I<sup>B</sup>:</p>
+      <p>Въпросът пита: човек с кръвна група <strong>А</strong> — какви гени може да има?</p>
+      <p>Има 3 алела:</p>
       <ul>
-        <li><strong>I<sup>A</sup>I<sup>A</sup></strong></li>
-        <li><strong>I<sup>A</sup>I<sup>0</sup></strong> (I<sup>A</sup> доминира над I<sup>0</sup>)</li>
+        <li><strong>I<sup>A</sup></strong> → прави група А</li>
+        <li><strong>I<sup>B</sup></strong> → прави група В</li>
+        <li><strong>I<sup>0</sup></strong> → „празен“ (група 0 само при I<sup>0</sup>I<sup>0</sup>)</li>
       </ul>
-      <p>I<sup>A</sup>I<sup>B</sup> е група АВ, не А.</p>`
+      <p>За група <strong>А</strong> трябва:</p>
+      <ul>
+        <li>поне едно <strong>I<sup>A</sup></strong></li>
+        <li>да <strong>няма</strong> I<sup>B</sup> (иначе ще е АВ или В)</li>
+      </ul>
+      <p>Затова са възможни само два генотипа:</p>
+      <ul>
+        <li><strong>I<sup>A</sup>I<sup>A</sup></strong> — две А</li>
+        <li><strong>I<sup>A</sup>I<sup>0</sup></strong> — едно А и едно 0 (пак група А, защото I<sup>A</sup> доминира над I<sup>0</sup>)</li>
+      </ul>
+      <p>Не може да е:</p>
+      <ul>
+        <li>I<sup>A</sup>I<sup>B</sup> → група <strong>АВ</strong></li>
+        <li>I<sup>0</sup>I<sup>0</sup> → група <strong>0</strong></li>
+      </ul>`
   },
   {
     id: 10,
