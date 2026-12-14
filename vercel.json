@@ -24,6 +24,10 @@
     { "source": "/api/varna/lines", "destination": "/api/health?varna=lines" },
     { "source": "/filosofia-logika.html", "destination": "/filosofia-logika.html" },
     { "source": "/filosofia-logika", "destination": "/filosofia-logika.html" },
-    { "source": "/((?!api/|filosofia-logika).*)", "destination": "/index.html" }
+    { "source": "/biologia-nasledstvenost.html", "destination": "/biologia-nasledstvenost.html" },
+    { "source": "/biologia-nasledstvenost", "destination": "/biologia-nasledstvenost.html" },
+    { "source": "/biologia-nasledstvenost-pechat.html", "destination": "/biologia-nasledstvenost-pechat.html" },
+    { "source": "/biologia-nasledstvenost-pechat", "destination": "/biologia-nasledstvenost-pechat.html" },
+    { "source": "/((?!api/|filosofia-logika|biologia-nasledstvenost).*)", "destination": "/index.html" }
   ]
 }

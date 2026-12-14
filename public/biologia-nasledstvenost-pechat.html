@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наследственост и изменчивост · за печат</title>
+<style>
+  @page { margin: 1.4cm; size: A4; }
+  body {
+    margin: 0 auto; max-width: 820px; padding: 20px 16px 40px;
+    color: #152033; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; background: #fff;
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { margin: 0 0 8px; color: #5a6a7e; font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .toolbar a, .toolbar button {
+    appearance: none; border-radius: 999px; padding: 8px 14px;
+    font: 700 13px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; text-decoration: none;
+  }
+  .toolbar button { border: 0; background: #1f4f7a; color: #fff; }
+  .toolbar a { border: 1px solid #c9d3df; background: #f4f7fb; color: #1f4f7a; }
+  .sol {
+    margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #d7e0ea;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .qnum {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    text-transform: uppercase; color: #1f4f7a; background: #e7f0f8;
+    padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
+  }
+  .qtext { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .preface {
+    margin: 0 0 8px; padding: 8px 10px; background: #e7f0f8;
+    border-radius: 10px; color: #1f4f7a; font-size: 13px;
+  }
+  .opts { margin: 0 0 8px; padding-left: 0; list-style: none; }
+  .opts li { margin: 0 0 2px; }
+  .ans {
+    margin: 0 0 8px; padding: 8px 10px; background: #e8f7ee;
+    border-left: 4px solid #157a45; border-radius: 0 10px 10px 0; color: #0f5a34;
+  }
+  .ans strong { display: block; margin-bottom: 2px; }
+  .explain {
+    margin: 0; padding: 10px 12px; background: #fff6e5; border: 1px solid #edd9a8;
+    border-radius: 12px; color: #5a3d12; font-size: 13.5px;
+  }
+  .explain h3 { margin: 0 0 6px; font-size: 14px; }
+  .explain p, .explain li { margin: 0 0 6px; }
+  .explain ul, .explain ol { margin: 0 0 6px; padding-left: 18px; }
+  .punnett { border-collapse: collapse; margin: 8px 0; background: #fff; font-size: 13px; }
+  .punnett th, .punnett td { border: 1px solid #c9b48a; padding: 5px 7px; text-align: center; }
+  .punnett th { background: #f7edd6; }
+  @media print {
+    .toolbar { display: none !important; }
+    body { padding: 0; max-width: none; }
+    .sol { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<h1>Наследственост и изменчивост</h1>
+<p class="sub">Вариант за печат — въпрос, верен отговор и обяснение</p>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">Разпечатай</button>
+  <a href="biologia-nasledstvenost.html">Към интерактивното упражнение</a>
+</div>
+<div id="out"></div>
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    type: "single",
+    points: 1,
+    text: "Модификационната изменчивост се нарича още:",
+    options: [
+      { key: "а", label: "индивидуална" },
+      { key: "б", label: "комбинативна" },
+      { key: "в", label: "фенотипна" },
+      { key: "г", label: "генотипна" }
+    ],
+    answer: "в",
+    explain: `<h3>Защо „фенотипна“?</h3>
+      <p>Модификациите променят <strong>фенотипа</strong> (външния вид / признака) под влияние на средата, без да променят гените. Затова се наричат още фенотипна изменчивост.</p>
+      <p>Комбинативната и мутационната са <em>генотипна</em> изменчивост.</p>`
+  },
+  {
+    id: 2,
+    type: "single",
+    points: 1,
+    text: "Промяната в оцветяването на козината на хималайския заек в зависимост от околната температура е пример за:",
+    options: [
+      { key: "а", label: "цитоплазмена наследственост" },
+      { key: "б", label: "модификационна изменчивост" },
+      { key: "в", label: "полиплоидия" },
+      { key: "г", label: "морфологична мутация" }
+    ],
+    answer: "б",
+    explain: `<h3>Класически пример за модификация</h3>
+      <p>При студ козината по крайниците потъмнява, при топлина — светлее. Генотипът е същият; променя се само фенотипът заради температурата. Това е модификационна изменчивост (не се наследява).</p>`
+  },
+  {
+    id: 3,
+    type: "text2",
+    points: 6,
+    text: "Довършете определенията:",
+    prompts: [
+      { key: "a", label: "а) Генотипът е…", accept: ["съвкупност", "гени", "наследствен"] },
+      { key: "b", label: "б) Алелите са…", accept: ["структурн", "ген", "локус"] }
+    ],
+    model: {
+      a: "съвкупността от всички гени на даден организъм (наследствената му програма).",
+      b: "структурните форми на един ген, които се намират в еднакви локуси на хомоложни хромозоми. Алелите определят различните прояви на един и същи признак."
+    },
+    explain: `<h3>Как да четеш определението за алел (от учебника)</h3>
+      <p>Текстът звучи тежко, затова го раздели на 3 части:</p>
+      <ol>
+        <li><strong>Какво е:</strong> алелът е <em>структурна форма</em> (= вариант) на <strong>един</strong> ген.
+          Пример: генът е „цвят на очи“; формите му са <code>A</code> (кафяво) и <code>a</code> (синьо).</li>
+        <li><strong>Къде е:</strong> двата алела стоят на <strong>едно и също място (локус)</strong> върху <strong>хомоложни хромозоми</strong>
+          (двойката хромозоми — една от майката, една от бащата). Затова в клетката обикновено имаш <em>два</em> алела за този ген: напр. <code>Aa</code> или <code>aa</code>.</li>
+        <li><strong>Какво правят:</strong> различните алели дават <strong>различни прояви на един и същи признак</strong>
+          (все още „цвят на очи“, но кафяв или син).</li>
+      </ol>
+      <p><strong>Генотип</strong> = всичките гени заедно. <strong>Фенотип</strong> = какво се вижда отвън.</p>`
+  },
+  {
+    id: 4,
+    type: "scheme",
+    points: 4,
+    text: "Попълнете схемата на изменчивостта:",
+    fields: [
+      { key: "p", label: "ляв клон", answer: "фенотипна", also: ["модификационна"] },
+      { key: "g", label: "десен клон", answer: "генотипна" },
+      { key: "c", label: "под генотипна (ляво)", answer: "комбинативна" },
+      { key: "m", label: "под генотипна (дясно)", answer: "мутационна" }
+    ],
+    explain: `<h3>Правилната схема</h3>
+      <p><strong>Изменчивост</strong></p>
+      <ul>
+        <li><strong>Фенотипна (модификационна)</strong> — от средата, не се наследява.</li>
+        <li><strong>Генотипна</strong>
+          <ul>
+            <li><strong>комбинативна</strong> — нови комбинации при мейоза/оплождане;</li>
+            <li><strong>мутационна</strong> — промени в генетичния материал.</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Внимание: комбинативната НЕ е под фенотипната!</p>`
+  },
+  {
+    id: 5,
+    type: "single",
+    points: 1,
+    text: "Ако двама родители имат кръвна група АВ, родените от тях деца не могат да имат кръвна група:",
+    options: [
+      { key: "а", label: "0" },
+      { key: "б", label: "А" },
+      { key: "в", label: "В" },
+      { key: "г", label: "АВ" }
+    ],
+    answer: "а",
+    explain: `<h3>Кръвни групи — кратко</h3>
+      <p>Алели: I<sup>A</sup>, I<sup>B</sup> (кодоминантни) и I<sup>0</sup> (рецесивен; също се пише и като малко i).</p>
+      <p>Родител АВ = I<sup>A</sup>I<sup>B</sup>. Дава само гамети I<sup>A</sup> или I<sup>B</sup>.</p>
+      <p>Двама родители АВ × АВ → деца само: АА (А), АВ (АВ), ВВ (В). <strong>Няма как да се роди 0</strong>, защото за група 0 трябват два рецесивни алела I<sup>0</sup>I<sup>0</sup>, а никой родител няма I<sup>0</sup>.</p>
+      <p style="margin-top:12px;padding-top:10px;border-top:1px dashed #c9b48a;font-size:14px"><em>Допълнително (ако случайно не знаеш):</em><br>
+      <strong>Гамети</strong> = полови клетки (яйцеклетка / сперматозоид). В задачата „гамети“ означава какви алели носи всяка полова клетка — по <em>един</em> алел. Тук родителят АВ дава или I<sup>A</sup>, или I<sup>B</sup>.</p>`
+  },
+  {
+    id: 6,
+    type: "single",
+    points: 1,
+    text: "В зависимост от количеството на засегнатия генетичен материал мутациите биват:",
+    options: [
+      { key: "а", label: "морфологични, физиологични и биохимични" },
+      { key: "б", label: "рецесивни и доминантни" },
+      { key: "в", label: "генеративни и соматични" },
+      { key: "г", label: "генни, хромозомни и геномни" }
+    ],
+    answer: "г",
+    explain: `<h3>Класификация по „количество материал“</h3>
+      <ul>
+        <li><strong>генни</strong> — един ген;</li>
+        <li><strong>хромозомни</strong> — структура на хромозома;</li>
+        <li><strong>геномни</strong> — брой хромозоми (напр. полиплоидия).</li>
+      </ul>
+      <p>Останалите опции са други критерии (по ефект, по доминиране, по клетки).</p>`
+  },
+  {
+    id: 7,
+    type: "single",
+    points: 2,
+    text: "Генните мутации:",
+    options: [
+      { key: "а", label: "са резултат от комбинативна изменчивост" },
+      { key: "б", label: "променят структурата на отделен ген" },
+      { key: "в", label: "променят структурата на хромозомите" },
+      { key: "г", label: "лежат в основата на модификационната изменчивост" }
+    ],
+    answer: "б",
+    explain: `<h3>Генна ≠ хромозомна</h3>
+      <p>Генната мутация засяга <strong>един ген</strong> (нуклеотидна последователност). Хромозомните променят хромозомите. Модификациите не са мутации.</p>`
+  },
+  {
+    id: 9,
+    type: "multi_fill",
+    points: 2,
+    text: "Охарактеризирайте мутационната изменчивост. Изберете верните свойства, после попълнете изречението с думи (или с цифрите им).",
+    preface: "Характеристики:<br>1. необратима &nbsp; 2. адаптивна &nbsp; 3. наследствена<br>4. индивидуална &nbsp; 5. обратима &nbsp; 6. ненаследствена",
+    options: [
+      { key: "1", label: "необратима" },
+      { key: "2", label: "адаптивна" },
+      { key: "3", label: "наследствена" },
+      { key: "4", label: "индивидуална" },
+      { key: "5", label: "обратима" },
+      { key: "6", label: "ненаследствена" }
+    ],
+    answer: ["1", "3", "4"],
+    fillPrompt: "Отговор: Мутационната изменчивост е …",
+    fillAccept: ["необратим", "наследствен", "индивидуал"],
+    fillAlsoDigits: ["1", "3", "4"],
+    fillModel: "необратима, наследствена и индивидуална (1, 3, 4)",
+    explain: `<h3>Мутационна изменчивост — просто</h3>
+      <p><strong>Какво е:</strong> промяна в наследствената информация (в гените / хромозомите), която клетката <em>не контролира</em>. Това са <strong>мутациите</strong>.</p>
+      <p><strong>Защо е важно:</strong> децата я получават — затова е <strong>наследствена</strong>. Не „се връща назад“, когато причината изчезне — затова е <strong>необратима</strong>. Случва се на отделен организъм, не на цялата група едновременно — затова е <strong>индивидуална</strong>.</p>
+      <p><strong>За контролното попълваш:</strong> Мутационната изменчивост е <strong>необратима, наследствена и индивидуална</strong> → цифри <strong>1, 3, 4</strong>.</p>
+      <p><strong>За сравнение — модификациите</strong> (от средата, напр. хималайския заек): обратими, адаптивни, ненаследствени → цифри 2, 5, 6. Не ги слагай тук.</p>
+      <p style="margin-top:10px;padding-top:8px;border-top:1px dashed #c9b48a;font-size:14px"><em>От учебника с една дума:</em> генотипната изменчивост = промяна на наследствената информация; тя бива комбинативна (случайно комбиниране на гени при гаметите) и мутационна (изменение в ДНК или хромозомите).</p>`
+  },
+  {
+    id: 10,
+    type: "single",
+    points: 2,
+    text: "Кои от изброените генни взаимодействия са неалелни?",
+    options: [
+      { key: "а", label: "1 и 2 — комплементарно и полимерно" },
+      { key: "б", label: "1 и 3 — комплементарно и пълно доминиране" },
+      { key: "в", label: "2 и 3 — полимерно и пълно доминиране" },
+      { key: "г", label: "3 и 4 — пълно и непълно доминиране" }
+    ],
+    preface: "1. Комплементарно взаимодействие &nbsp; 2. Полимерно взаимодействие &nbsp; 3. Пълно доминиране &nbsp; 4. Непълно доминиране",
+    answer: "а",
+    explain: `<h3>Алелни vs неалелни</h3>
+      <p><strong>Алелни</strong> взаимодействия са между алели на <em>един</em> ген: пълно/непълно доминиране, кодоминиране.</p>
+      <p><strong>Неалелни</strong> са между гени на различни локуси: комплементарност, полимерия, епистаза.</p>
+      <p>Затова верни са 1 и 2.</p>`
+  },
+  {
+    id: 11,
+    type: "single",
+    points: 1,
+    text: "Полът при човека се определя при:",
+    options: [
+      { key: "а", label: "гаметогенезата" },
+      { key: "б", label: "оплождането" },
+      { key: "в", label: "дробенето" },
+      { key: "г", label: "гаструлацията" }
+    ],
+    answer: "б",
+    explain: `<h3>XY система</h3>
+      <p>Яйцеклетката винаги носи X. Сперматозоидът носи X или Y. При <strong>оплождането</strong> се решава: XX (момиче) или XY (момче).</p>`
+  },
+  {
+    id: 12,
+    type: "genetics",
+    points: 4,
+    text: "При човека генът за кафяви очи (A) доминира над този за сини очи (a), а големите очи зависят от ген (B), доминиращ над алела за малки очи (b). Двете двойки алели са в различни хромозоми. Бащата е със сини очи, но е хетерозиготен по големината на очите; майката е с малки очи, но е хетерозиготна по цвета на очите. Колко типа гамети образуват родителите и какви са възможните фенотипове и генотипове при потомството?",
+    fields: [
+      { key: "fg", label: "Генотип на бащата", hint: "напр. aaBb" },
+      { key: "mg", label: "Генотип на майката", hint: "напр. Aabb" },
+      { key: "fgam", label: "Гамети на бащата (разделени със запетая)", hint: "напр. aB, ab" },
+      { key: "mgam", label: "Гамети на майката", hint: "напр. Ab, ab" },
+      { key: "n", label: "Брой фенотипове и генотипове при потомството", hint: "напр. 4 и 4" }
+    ],
+    explain: `<h3>Задача 12 — стъпка по стъпка</h3>
+      <p><strong>1) Преведи условието на генотипове</strong></p>
+      <ul>
+        <li>Сини очи → трябва <code>aa</code> (рецесивно).</li>
+        <li>Хетерозиготен по големина → <code>Bb</code> (големи, носи и b).</li>
+        <li>⇒ <strong>Баща: aaBb</strong> (сини, големи).</li>
+        <li>Малки очи → <code>bb</code>.</li>
+        <li>Хетерозиготна по цвят → <code>Aa</code>.</li>
+        <li>⇒ <strong>Майка: Aabb</strong> (кафяви, малки).</li>
+      </ul>
+      <p><strong>2) Гамети (гените са в различни хромозоми → независимо комбиниране)</strong></p>
+      <ul>
+        <li>Баща <code>aaBb</code>: алелът a е фиксиран; B/b се разделят → гамети <code>aB</code> и <code>ab</code> (2 типа).</li>
+        <li>Майка <code>Aabb</code>: b е фиксиран; A/a се разделят → гамети <code>Ab</code> и <code>ab</code> (2 типа).</li>
+      </ul>
+      <p><strong>3) Решетка на Пънет</strong></p>
+      <table class="punnett">
+        <tr><th></th><th>Ab (майка)</th><th>ab (майка)</th></tr>
+        <tr><th>aB (баща)</th><td>AaBb<br>кафяви големи</td><td>aaBb<br>сини големи</td></tr>
+        <tr><th>ab (баща)</th><td>Aabb<br>кафяви малки</td><td>aabb<br>сини малки</td></tr>
+      </table>
+      <p><strong>4) Извод:</strong> 4 генотипа и 4 фенотипа в отношение <strong>1 : 1 : 1 : 1</strong>.</p>
+      <p>Това е дихибридно кръстосване, но не класическото 9:3:3:1, защото родителите не са AaBb × AaBb, а по-„тесни“ хетерозиготи.</p>`
+  },
+  {
+    id: 13,
+    type: "genetics",
+    points: 2,
+    text: "Две деца в едно семейство имат кръвни групи В и 0. Напишете възможните генотипове на родителите.",
+    fields: [
+      { key: "p1", label: "Един възможен вариант (напр. I^B I^0 × I^0 I^0)", hint: "IBI0 × I0I0" },
+      { key: "why", label: "Защо трябва и двамата да могат да дадат I⁰?", hint: "защото дете 0 = I0I0" }
+    ],
+    explain: `<h3>Задача 13 — логика с кръвни групи</h3>
+      <p>Означаване: I<sup>A</sup>, I<sup>B</sup>, I<sup>0</sup> (също се пише i). Група 0 = I<sup>0</sup>I<sup>0</sup>; група В = I<sup>B</sup>I<sup>B</sup> или I<sup>B</sup>I<sup>0</sup>.</p>
+      <p><strong>Ключ:</strong> Има дете с група <strong>0</strong> → генотип I<sup>0</sup>I<sup>0</sup> → <em>и двамата родители</em> трябва да са дали алел I<sup>0</sup>. Значи никой родител не може да е I<sup>A</sup>I<sup>A</sup>, I<sup>B</sup>I<sup>B</sup> или I<sup>A</sup>I<sup>B</sup>.</p>
+      <p>Има дете с група <strong>В</strong> → някой трябва да е дал I<sup>B</sup>.</p>
+      <p><strong>Възможни двойки родители:</strong></p>
+      <ul>
+        <li>I<sup>B</sup>I<sup>0</sup> × I<sup>0</sup>I<sup>0</sup> → деца В и 0</li>
+        <li>I<sup>B</sup>I<sup>0</sup> × I<sup>B</sup>I<sup>0</sup> → деца В и 0</li>
+        <li>I<sup>B</sup>I<sup>0</sup> × I<sup>A</sup>I<sup>0</sup> → деца А, В, АВ и 0 (вкл. В и 0)</li>
+      </ul>
+      <p>Всички тези варианти са приемливи.</p>`
+  },
+  {
+    id: 14,
+    type: "genetics",
+    points: 4,
+    text: "При човека определени форми на нанизъм (малко ръст) и липсата на корени на зъбите се наследяват като наследствени заболявания, определени от доминантни гени. Мъж с нанизъм и липса на корени на зъбите се жени за нормална жена. В родословието на майката двете аномалии не се наблюдават. Бащата и дядото по бащина линия са имали и двете аномалии. Какви са възможните генотипове и фенотипове при потомството от този брак?",
+    fields: [
+      { key: "man", label: "Най-вероятен генотип на мъжа", hint: "AaBb" },
+      { key: "woman", label: "Генотип на жената", hint: "aabb" },
+      { key: "kids", label: "Изброи 4-те типа потомци (накратко)", hint: "AaBb, Aabb, aaBb, aabb" }
+    ],
+    explain: `<h3>Задача 14 — два доминантни признака</h3>
+      <p>Нека: <code>A</code> = нанизъм (доминантен), <code>a</code> = нормален ръст;<br>
+      <code>B</code> = липса на корени (доминантен), <code>b</code> = нормални корени.</p>
+      <p><strong>Жената</strong> е нормална и в рода ѝ няма аномалии → <code>aabb</code>. Гамети само <code>ab</code>.</p>
+      <p><strong>Мъжът</strong> има и двете аномалии. Баща му и дядо му също са ги имали → най-вероятно е получил по един доминантен алел за всеки признак и е <strong>хетерозигота <code>AaBb</code></strong> (при редки доминантни болести хомозиготите AA/BB са малко вероятни).</p>
+      <p>Гамети на мъжа <code>AaBb</code> (независимо комбиниране): <code>AB, Ab, aB, ab</code>.</p>
+      <p>Кръстосване <code>AaBb × aabb</code>:</p>
+      <table class="punnett">
+        <tr><th></th><th>ab (майка)</th></tr>
+        <tr><th>AB</th><td>AaBb — нанизъм + липса на корени</td></tr>
+        <tr><th>Ab</th><td>Aabb — само нанизъм</td></tr>
+        <tr><th>aB</th><td>aaBb — само липса на корени</td></tr>
+        <tr><th>ab</th><td>aabb — напълно нормален</td></tr>
+      </table>
+      <p><strong>Извод:</strong> 4 генотипа / 4 фенотипа в отношение <strong>1 : 1 : 1 : 1</strong> (по 25%).</p>
+      <p>Това е типично „анализиращо кръстосване“ (с рецесивна хомозигота aabb).</p>`
+  }
+];
+
+function answerHtml(q) {
+  if (q.type === "single") {
+    const o = q.options.find(x => x.key === q.answer);
+    return "<strong>Верен отговор:</strong> " + q.answer + ") " + (o ? o.label : "");
+  }
+  if (q.type === "multi" || q.type === "multi_fill") {
+    const labels = q.answer.map(k => {
+      const o = q.options.find(x => x.key === k);
+      return k + ". " + (o ? o.label : k);
+    }).join("; ");
+    let s = "<strong>Верен отговор:</strong> " + labels;
+    if (q.fillModel) s += "<br>Мутационната изменчивост е " + q.fillModel + ".";
+    return s;
+  }
+  if (q.type === "text2") {
+    return "<strong>Верен отговор:</strong><br>а) " + q.model.a + "<br>б) " + q.model.b;
+  }
+  if (q.type === "scheme") {
+    return "<strong>Верен отговор:</strong> Изменчивост → фенотипна | генотипна → комбинативна + мутационна";
+  }
+  if (q.type === "genetics") {
+    if (q.id === 12) {
+      return "<strong>Верен отговор:</strong> баща aaBb; майка Aabb; гамети aB, ab и Ab, ab; 4 фенотипа и 4 генотипа (1:1:1:1)";
+    }
+    if (q.id === 13) {
+      return "<strong>Верен отговор:</strong> напр. I<sup>B</sup>I<sup>0</sup> × I<sup>0</sup>I<sup>0</sup> (или I<sup>B</sup>I<sup>0</sup> × I<sup>A</sup>I<sup>0</sup> / I<sup>B</sup>I<sup>0</sup> × I<sup>B</sup>I<sup>0</sup>)";
+    }
+    if (q.id === 14) {
+      return "<strong>Верен отговор:</strong> мъж AaBb × жена aabb → AaBb, Aabb, aaBb, aabb (1:1:1:1)";
+    }
+  }
+  return "<strong>Верен отговор:</strong> виж обяснението";
+}
+
+const out = document.getElementById("out");
+out.innerHTML = QUESTIONS.map(q => {
+  let opts = "";
+  if (q.options) {
+    opts = "<ul class=\"opts\">" +
+      q.options.map(o => "<li><strong>" + o.key + ")</strong> " + o.label + "</li>").join("") +
+      "</ul>";
+  }
+  const preface = q.preface ? "<div class=\"preface\">" + q.preface + "</div>" : "";
+  return "<div class=\"sol\">" +
+    "<div class=\"qnum\">Въпрос " + q.id + " · " + q.points + " т.</div>" +
+    "<p class=\"qtext\">" + q.text + "</p>" +
+    preface + opts +
+    "<div class=\"ans\">" + answerHtml(q) + "</div>" +
+    "<div class=\"explain\">" + q.explain + "</div>" +
+  "</div>";
+}).join("");
+</script>
+</body>
+</html>
