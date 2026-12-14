@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наследственост и изменчивост — I група · за печат</title>
+<style>
+  @page { margin: 1.4cm; size: A4; }
+  body {
+    margin: 0 auto; max-width: 820px; padding: 20px 16px 40px;
+    color: #000; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; background: #fff;
+  }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .sub { margin: 0 0 8px; color: #333; font-size: 13px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; }
+  .toolbar a, .toolbar button {
+    appearance: none; border-radius: 999px; padding: 8px 14px;
+    font: 700 13px/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; text-decoration: none;
+    border: 1px solid #000; background: #fff; color: #000;
+  }
+  .sol {
+    margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #000;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .qnum {
+    display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    text-transform: uppercase; color: #000; background: none; padding: 0; margin-bottom: 6px;
+  }
+  .qtext { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+  .preface { margin: 0 0 8px; padding: 0; background: none; color: #000; font-size: 13px; }
+  .opts { margin: 0 0 8px; padding-left: 0; list-style: none; }
+  .opts li { margin: 0 0 2px; }
+  .ans {
+    margin: 0 0 8px; padding: 6px 0; background: none;
+    border-top: 1px solid #000; color: #000;
+  }
+  .ans strong { display: block; margin-bottom: 2px; }
+  .explain {
+    margin: 0; padding: 6px 0; background: none; border: 0; color: #000; font-size: 13.5px;
+  }
+  .explain h3 { margin: 0 0 6px; font-size: 14px; }
+  .explain p, .explain li { margin: 0 0 6px; }
+  .explain ul, .explain ol { margin: 0 0 6px; padding-left: 18px; }
+  .punnett { border-collapse: collapse; margin: 8px 0; background: #fff; font-size: 13px; }
+  .punnett th, .punnett td { border: 1px solid #000; padding: 5px 7px; text-align: center; }
+  .punnett th { background: none; font-weight: 700; }
+  @media print {
+    .toolbar { display: none !important; }
+    body { padding: 0; max-width: none; color: #000; background: #fff; }
+    .sol { break-inside: avoid; }
+    .qnum, .preface, .ans, .explain, .punnett th { background: none !important; color: #000 !important; }
+  }
+</style>
+</head>
+<body>
+<h1>Наследственост и изменчивост — I група</h1>
+<p class="sub">Вариант за печат — въпрос, верен отговор и обяснение (черно-бяло, без фон)</p>
+<div class="toolbar">
+  <button type="button" onclick="window.print()">Разпечатай</button>
+  <a href="biologia-grupa1.html">Към интерактивното упражнение</a>
+</div>
+<div id="out"></div>
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    type: "single",
+    points: 1,
+    text: "Алелът е:",
+    options: [
+      { key: "а", label: "основна единица на изменчивостта" },
+      { key: "б", label: "понятие, свързано с определянето на пола" },
+      { key: "в", label: "понятие, тъждествено с понятието ген" },
+      { key: "г", label: "структурна форма (състояние) на даден ген" }
+    ],
+    answer: "г",
+    explain: `<h3>Алел — просто</h3>
+      <p>Генът е „мястото/инструкцията“ за един признак (напр. дължина на мигли).</p>
+      <p><strong>Алелът</strong> е <em>вариантът</em> на този ген — напр. „дълги“ (A) или „къси“ (a).</p>
+      <p>Затова верният отговор е <strong>г)</strong>: структурна форма (състояние) на даден ген.</p>
+      <p>Не бъркай: алел ≠ цялата ДНК; алел ≠ същото като „ген“ (генът е по-общото, алелът е конкретният му вариант).</p>`
+  },
+  {
+    id: 2,
+    type: "single",
+    points: 1,
+    text: "При една двойка алтернативни белези дълги–къси мигли дългите мигли са доминантен белег. Може ли на родители с къси мигли да им се роди дете с дълги мигли?",
+    options: [
+      { key: "а", label: "възможно е" },
+      { key: "б", label: "не е възможно" },
+      { key: "в", label: "не може да се определи" },
+      { key: "г", label: "има вероятност" }
+    ],
+    answer: "б",
+    explain: `<h3>Ключът: какво носи родителят с къси мигли</h3>
+      <p>Дълги = <strong>доминантни</strong> (A). Къси = <strong>рецесивни</strong> (a).</p>
+      <p>За да имаш къси мигли, трябва да си <code>aa</code> (ако имаше дори едно A, щяха да са дълги).</p>
+      <p>Двама родители с къси мигли: <code>aa × aa</code>.</p>
+      <p>Всеки дава само <code>a</code> → децата са само <code>aa</code> → пак къси мигли.</p>
+      <p><strong>Няма как да се роди дете с дълги</strong>, защото никой не може да даде алел A. Отговор: <strong>б)</strong>.</p>`
+  },
+  {
+    id: 3,
+    type: "single",
+    points: 1,
+    text: "Мутациите са:",
+    options: [
+      { key: "а", label: "наследствени" },
+      { key: "б", label: "ненаследствени" },
+      { key: "в", label: "обратими" },
+      { key: "г", label: "масови" }
+    ],
+    answer: "а",
+    explain: `<h3>Мутация vs модификация</h3>
+      <p><strong>Мутациите</strong> променят наследствената информация → предават се на поколенията → са <strong>наследствени</strong>.</p>
+      <p>Ненаследствени / обратими / „масови“ (от средата) са по-скоро <em>модификациите</em>.</p>`
+  },
+  {
+    id: 4,
+    type: "text2",
+    points: 4,
+    text: "Попълнете липсващите понятия:",
+    prompts: [
+      { key: "a", label: "1. Съвкупността от всички гени в даден организъм се нарича…", accept: ["генотип"] },
+      { key: "b", label: "2. Фенотипът е…", accept: ["външн", "белез", "прояв"] },
+      { key: "c", label: "3. В даден индивид всеки ген съществува под формата на структурни състояния, наречени…", accept: ["алел"] },
+      { key: "d", label: "4. Свойството на организмите да придобиват нови белези се нарича…", accept: ["изменчив"] }
+    ],
+    model: {
+      a: "генотип",
+      b: "съвкупността от външните (видимите) белези / проявите на гените",
+      c: "алели",
+      d: "изменчивост"
+    },
+    explain: `<h3>Четири думи, които трябва да държиш</h3>
+      <ol>
+        <li><strong>Генотип</strong> = всичките гени (не „ДНК“ като дума за отговор — пиши <em>генотип</em>).</li>
+        <li><strong>Фенотип</strong> = какво се вижда отвън (белезите).</li>
+        <li><strong>Алели</strong> = вариантите на един ген.</li>
+        <li><strong>Изменчивост</strong> = свойството да се появяват нови белези.</li>
+      </ol>
+      <p>Честа грешка: да се напише „ДНК“ вместо генотип. ДНК е веществото; генотипът е наборът от гени.</p>`
+  },
+  {
+    id: 5,
+    type: "genetics",
+    points: 4,
+    text: "Дължината на ушите при зайците се определя от доминантния алел (A), а късите уши — от рецесивния алел (a). Друг ген определя цвета на козината — черният цвят (B) доминира над белия (b). Какви гамети образуват родителските индивиди и какво е разпадането по фенотип и генотип в потомството при кръстосване на бял женски заек с дълги уши, хетерозиготен по ген A, и бял мъжки заек с къси уши?",
+    fields: [
+      { key: "fg", label: "Генотип на женския заек (бял, дълги уши, хетерозиготен по A)", hint: "Aabb" },
+      { key: "mg", label: "Генотип на мъжкия заек (бял, къси уши)", hint: "aabb" },
+      { key: "fgam", label: "Гамети на женския", hint: "Ab, ab" },
+      { key: "mgam", label: "Гамети на мъжкия", hint: "ab" },
+      { key: "n", label: "Разпадане (генотипове и отношение)", hint: "Aabb : aabb = 1:1" }
+    ],
+    explain: `<h3>Задача 5 — стъпка по стъпка (тук често се греши!)</h3>
+      <p><strong>Стъпка 1. Легенда</strong></p>
+      <ul>
+        <li>A = дълги уши; a = къси</li>
+        <li>B = черен; b = бял</li>
+      </ul>
+      <p><strong>Стъпка 2. Преведи родителите на генотипове</strong> (не пиши само „AB“ — това е гамета, не индивид!)</p>
+      <ul>
+        <li>Женски: бял → <code>bb</code>; дълги + хетерозиготен по A → <code>Aa</code> → <strong>Aabb</strong></li>
+        <li>Мъжки: бял → <code>bb</code>; къси уши → <code>aa</code> → <strong>aabb</strong></li>
+      </ul>
+      <p><strong>Стъпка 3. Гамети</strong> (по един алел от всеки ген)</p>
+      <ul>
+        <li>♀ <code>Aabb</code> → <code>Ab</code> и <code>ab</code></li>
+        <li>♂ <code>aabb</code> → само <code>ab</code></li>
+      </ul>
+      <p><strong>Стъпка 4. Потомство</strong></p>
+      <table class="punnett">
+        <tr><th></th><th>ab (мъжки)</th></tr>
+        <tr><th>Ab</th><td>Aabb — дълги бели</td></tr>
+        <tr><th>ab</th><td>aabb — къси бели</td></tr>
+      </table>
+      <p><strong>Извод:</strong> генотипове <code>Aabb : aabb = 1 : 1</code>; фенотипове дълги бели : къси бели = <strong>1 : 1</strong>.</p>
+      <p style="margin-top:10px;padding-top:8px;border-top:1px dashed #c9b48a;font-size:14px"><em>Допълнително:</em> <strong>гамети</strong> = полови клетки. В задачата означават какви алели носи яйцеклетката/сперматозоидът.</p>`
+  },
+  {
+    id: 6,
+    type: "single",
+    points: 1,
+    text: "Кръвните групи се определят от:",
+    options: [
+      { key: "а", label: "смесена наследственост" },
+      { key: "б", label: "пълно доминиране" },
+      { key: "в", label: "междинна наследственост" },
+      { key: "г", label: "кодоминиране" }
+    ],
+    answer: "г",
+    explain: `<h3>Защо кодоминиране</h3>
+      <p>При група <strong>АВ</strong> и двата алела I<sup>A</sup> и I<sup>B</sup> се проявяват заедно — никой не „скрива“ другия. Това е <strong>кодоминиране</strong>.</p>
+      <p>(I<sup>0</sup> е рецесивен спрямо тях.)</p>`
+  },
+  {
+    id: 7,
+    type: "text2",
+    points: 6,
+    text: "Довършете определенията:",
+    prompts: [
+      { key: "a", label: "а) Наследственост е…", accept: ["предава", "белез", "поколен"] },
+      { key: "b", label: "б) Първи закон на Мендел гласи…", accept: ["единообраз", "хибрид", "f1"] }
+    ],
+    model: {
+      a: "свойството на организмите да предават своите белези на поколенията.",
+      b: "закон за единообразието на индивидите от първото хибридно поколение (F1)."
+    },
+    explain: `<h3>Наследственост и I закон на Мендел</h3>
+      <p><strong>Наследственост</strong> = предаване на белези от родители към деца.</p>
+      <p><strong>I закон (единообразие на F1):</strong> при кръстосване на две чисти линии, различаващи се по един белег, всички индивиди в F1 са еднакви (единообразни) по този белег.</p>
+      <p>Пример: AA × aa → всички F1 са Aa и изглеждат като доминантния родител.</p>`
+  },
+  {
+    id: 8,
+    type: "single",
+    points: 1,
+    text: "Измененията, които не се унаследяват, се означават като:",
+    options: [
+      { key: "а", label: "мутации" },
+      { key: "б", label: "комбинации" },
+      { key: "в", label: "модификации" },
+      { key: "г", label: "норма на реакция" }
+    ],
+    answer: "в",
+    explain: `<h3>Не се унаследяват = модификации</h3>
+      <p>Модификациите са промени от средата (температура, хранене…) — <strong>не влизат в гените</strong>, затова не се предават на децата.</p>
+      <p>Мутациите се унаследяват.</p>`
+  },
+  {
+    id: 9,
+    type: "text2",
+    points: 2,
+    text: "Като имате предвид кръвногруповата система АВ0, запишете възможните генотипове на човек с кръвна група А.",
+    prompts: [
+      { key: "a", label: "Генотип 1", accept: ["iaia", "iai0", "ia0"] },
+      { key: "b", label: "Генотип 2", accept: ["iai0", "iaia", "ia0"] }
+    ],
+    model: {
+      a: "IᴬIᴬ (хомозигота)",
+      b: "IᴬI⁰ (хетерозигота)"
+    },
+    explain: `<h3>Група А — два възможни генотипа</h3>
+      <p>Алели: I<sup>A</sup>, I<sup>B</sup>, I<sup>0</sup>.</p>
+      <p>Група <strong>А</strong> означава, че имаш поне едно I<sup>A</sup> и <em>нямаш</em> I<sup>B</sup>:</p>
+      <ul>
+        <li><strong>I<sup>A</sup>I<sup>A</sup></strong></li>
+        <li><strong>I<sup>A</sup>I<sup>0</sup></strong></li>
+      </ul>
+      <p>Не пиши само „A“ или „AB“ — питат за <em>генотипове</em> (с I и горен индекс).</p>`
+  },
+  {
+    id: 10,
+    type: "single",
+    points: 2,
+    text: "Кои от посочените взаимодействия са между алели на различни гени (неалелни)?",
+    preface: "1. Пълно доминиране &nbsp; 2. Непълно доминиране &nbsp; 3. Епистатично &nbsp; 4. Полимерно",
+    options: [
+      { key: "а", label: "1 и 3" },
+      { key: "б", label: "1 и 4" },
+      { key: "в", label: "2 и 3" },
+      { key: "г", label: "3 и 4" }
+    ],
+    answer: "г",
+    explain: `<h3>Алелни vs неалелни</h3>
+      <p><strong>Алелни</strong> = в рамките на <em>един</em> ген: пълно и непълно доминиране (1 и 2).</p>
+      <p><strong>Неалелни</strong> = между <em>различни</em> гени: епистаза и полимерия (3 и 4).</p>
+      <p>Отговор: <strong>г) 3 и 4</strong>.</p>`
+  },
+  {
+    id: 11,
+    type: "multi_fill",
+    points: 3,
+    text: "Характеризирайте модификационната изменчивост. Изберете верните свойства, после попълнете: „Модификационната изменчивост е …“",
+    preface: "1. необратима &nbsp; 2. адаптивна &nbsp; 3. наследствена<br>4. индивидуална &nbsp; 5. обратима &nbsp; 6. ненаследствена",
+    options: [
+      { key: "1", label: "необратима" },
+      { key: "2", label: "адаптивна" },
+      { key: "3", label: "наследствена" },
+      { key: "4", label: "индивидуална" },
+      { key: "5", label: "обратима" },
+      { key: "6", label: "ненаследствена" }
+    ],
+    answer: ["2", "5", "6"],
+    fillPrompt: "Отговор: Модификационната изменчивост е …",
+    fillAccept: ["адаптив", "обратим", "ненаследствен"],
+    fillAlsoDigits: ["2", "5", "6"],
+    fillModel: "адаптивна, обратима и ненаследствена (2, 5, 6)",
+    explain: `<h3>Модификации — огледало на мутациите</h3>
+      <p>Модификациите идват от <strong>средата</strong>, не пипат гените.</p>
+      <ul>
+        <li><strong>2. адаптивна</strong> — помага за справяне със средата</li>
+        <li><strong>5. обратима</strong> — може да се върне, ако условието се смени</li>
+        <li><strong>6. ненаследствена</strong> — децата не я получават автоматично</li>
+      </ul>
+      <p><strong>Не слагай</strong> 1, 3, 4 — те са за <em>мутационната</em> (необратима, наследствена, индивидуална).</p>
+      <p>Попълваш: <strong>Модификационната изменчивост е адаптивна, обратима и ненаследствена</strong>.</p>`
+  },
+  {
+    id: 12,
+    type: "single",
+    points: 1,
+    text: "За разлика от мутациите модификациите:",
+    options: [
+      { key: "а", label: "се унаследяват" },
+      { key: "б", label: "засягат само фенотипа" },
+      { key: "в", label: "са необратими" },
+      { key: "г", label: "променят генотипа" }
+    ],
+    answer: "б",
+    explain: `<h3>Само фенотипът</h3>
+      <p>Мутациите пипат генотипа. Модификациите променят само <strong>фенотипа</strong> (външния вид), гените си остават същите.</p>`
+  },
+  {
+    id: 13,
+    type: "single",
+    points: 1,
+    text: "Полът на човека се определя (детерминира) при:",
+    options: [
+      { key: "а", label: "гаметогенезата" },
+      { key: "б", label: "оплождането" },
+      { key: "в", label: "дробенето" },
+      { key: "г", label: "гаструлацията" }
+    ],
+    answer: "б",
+    explain: `<h3>XY система</h3>
+      <p>Яйцеклетката винаги носи X. Сперматозоидът носи X или Y.</p>
+      <p>При <strong>оплождането</strong> се решава: XX (момиче) или XY (момче).</p>
+      <p style="margin-top:10px;padding-top:8px;border-top:1px dashed #c9b48a;font-size:14px"><em>Допълнително:</em> мъжът е XY → половината сперматозоиди с X, половината с Y. Затова пишем „X или Y“.</p>`
+  },
+  {
+    id: 14,
+    type: "genetics",
+    points: 5,
+    text: "При човека някои форми на катаракт и липсата на резци и горни кучешки зъби се определят от рецесивни автозомни гени — a и b съответно. Двете двойки алели са в различни хромозоми. В семейство бабата по майчина линия е с катаракт (по другите признаци нормална), а дядото по същата линия е без резци и горни кучешки зъби (по другите признаци нормален). Бабата и дядото по бащина линия и техните родственици са били здрави. Майката и бащата от този брак са фенотипно здрави. Какви са възможните генотипове и фенотипове на децата от този брак?",
+    fields: [
+      { key: "mom", label: "Най-вероятен генотип на майката (здрава, но носител)", hint: "AaBb" },
+      { key: "dad", label: "Генотип на бащата (здрави роднини)", hint: "AABB" },
+      { key: "kids", label: "Какви деца могат да се родят? (накратко)", hint: "всички здрави фенотипно; генотипове с A/a и B/b" }
+    ],
+    explain: `<h3>Задача 14 — бавно и ясно</h3>
+      <p><strong>Легенда:</strong> катаракт = <code>aa</code> (рецесивно); липса на резци = <code>bb</code> (рецесивно). Здравият фенотип има поне едно A и поне едно B.</p>
+      <p><strong>Майчина линия:</strong></p>
+      <ul>
+        <li>Баба с катаракт, иначе нормална → <code>aaB?</code>, най-често <code>aaBB</code> (ако няма данни за зъбите).</li>
+        <li>Дядо без резци, иначе нормален → <code>A?bb</code>, най-често <code>AAbb</code>.</li>
+        <li>Тяхната дъщеря (майката) е здрава → трябва да е взела A от дядото и B от бабата → носител <strong>AaBb</strong>.</li>
+      </ul>
+      <p><strong>Бащина линия:</strong> всички здрави, без болести в рода → най-вероятно <strong>AABB</strong> (не носи a/b).</p>
+      <p><strong>Кръстосване:</strong> майка <code>AaBb</code> × баща <code>AABB</code></p>
+      <ul>
+        <li>Децата винаги получават AB от бащата.</li>
+        <li>От майката: AB, Ab, aB или ab.</li>
+        <li>Генотипове на децата: <code>AABB, AABb, AaBB, AaBb</code> — всички с поне едно A и едно B.</li>
+      </ul>
+      <p><strong>Фенотип:</strong> всички деца са <strong>здрави</strong> (без катаракт и с нормални зъби). Част от тях обаче са скрити носители (Aa / Bb).</p>
+      <p>Ако в задачата приемат, че здравият баща също може да е носител — тогава трябва уточнение от условието; при „целият род здрав“ стандартно се взима AABB.</p>`
+  }
+];
+
+function answerHtml(q) {
+  if (q.type === "single") {
+    const o = q.options.find(x => x.key === q.answer);
+    return "<strong>Верен отговор:</strong> " + q.answer + ") " + (o ? o.label : "");
+  }
+  if (q.type === "multi" || q.type === "multi_fill") {
+    const labels = q.answer.map(k => {
+      const o = q.options.find(x => x.key === k);
+      return k + ". " + (o ? o.label : k);
+    }).join("; ");
+    let s = "<strong>Верен отговор:</strong> " + labels;
+    if (q.fillModel) s += "<br>" + q.fillModel;
+    return s;
+  }
+  if (q.type === "text2" && q.model) {
+    return "<strong>Верен отговор:</strong><br>" + Object.keys(q.model).map(k => k + ") " + q.model[k]).join("<br>");
+  }
+  if (q.type === "scheme") {
+    return "<strong>Верен отговор:</strong> Изменчивост → фенотипна | генотипна → комбинативна + мутационна";
+  }
+  if (q.type === "genetics") {
+    if (q.id === 5) {
+      return "<strong>Верен отговор:</strong> ♀ Aabb × ♂ aabb; гамети Ab,ab × ab; Aabb : aabb = 1:1 (дълги бели : къси бели)";
+    }
+    if (q.id === 12) {
+      return "<strong>Верен отговор:</strong> баща aaBb; майка Aabb; гамети aB, ab и Ab, ab; 4 фенотипа и 4 генотипа (1:1:1:1)";
+    }
+    if (q.id === 13) {
+      return "<strong>Верен отговор:</strong> напр. I<sup>B</sup>I<sup>0</sup> × I<sup>0</sup>I<sup>0</sup>";
+    }
+    if (q.id === 14) {
+      return "<strong>Верен отговор:</strong> майка AaBb × баща AABB → деца AABB, AABb, AaBB, AaBb (всички здрави фенотипно)";
+    }
+  }
+  return "<strong>Верен отговор:</strong> виж обяснението";
+}
+
+document.getElementById("out").innerHTML = QUESTIONS.map(q => {
+  let opts = "";
+  if (q.options) {
+    opts = "<ul class=\"opts\">" +
+      q.options.map(o => "<li><strong>" + o.key + ")</strong> " + o.label + "</li>").join("") +
+      "</ul>";
+  }
+  const preface = q.preface ? "<div class=\"preface\">" + q.preface + "</div>" : "";
+  return "<div class=\"sol\">" +
+    "<div class=\"qnum\">Въпрос " + q.id + " · " + q.points + " т.</div>" +
+    "<p class=\"qtext\">" + q.text + "</p>" +
+    preface + opts +
+    "<div class=\"ans\">" + answerHtml(q) + "</div>" +
+    "<div class=\"explain\">" + q.explain + "</div>" +
+  "</div>";
+}).join("");
+</script>
+</body>
+</html>

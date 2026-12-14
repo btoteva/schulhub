@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наследственост и изменчивост · I група · упражнение</title>
+<style>
+:root {
+  --bg: #e8eef4;
+  --paper: #fbfcfe;
+  --ink: #152033;
+  --muted: #5f6f84;
+  --line: #d7e0ea;
+  --accent: #1f4f7a;
+  --accent-soft: #e7f0f8;
+  --ok: #157a45;
+  --ok-bg: #e8f7ee;
+  --bad: #b42318;
+  --bad-bg: #fdeceb;
+  --teach: #5a3d12;
+  --teach-bg: #fff6e5;
+  --shadow: 0 14px 36px rgba(21, 32, 51, .08);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  color: var(--ink);
+  font: 17px/1.55 "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, #d9e7f5 0%, transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 0%, #dfe8f0 0%, transparent 50%),
+    var(--bg);
+}
+.app { width: min(820px, 100%); margin: 0 auto; padding: 18px 16px 56px; }
+.top {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.pill {
+  font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-soft); padding: 8px 12px; border-radius: 999px;
+}
+.score-live { color: var(--muted); font-weight: 700; font-size: 15px; }
+button.reset-top, button.nav-btn, button.check, button.show-ans {
+  appearance: none; border-radius: 999px; cursor: pointer;
+  font: 700 14px/1 "Segoe UI", system-ui, sans-serif;
+}
+button.reset-top {
+  border: 1px solid #d7b4b0; background: #fff7f6; color: #8a3a34; padding: 7px 12px;
+}
+.hero, .card {
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 22px; box-shadow: var(--shadow);
+}
+.hero { padding: 22px 22px 18px; margin-bottom: 16px; }
+.hero h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+.hero p { margin: 0; color: var(--muted); font-size: 15px; }
+.card { padding: 20px 20px 16px; margin-bottom: 14px; }
+.qnum {
+  display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent); background: var(--accent-soft);
+  padding: 5px 10px; border-radius: 999px; margin-bottom: 10px;
+}
+.qtext { font-size: 18px; margin: 0 0 12px; }
+.options { display: grid; gap: 8px; margin: 0 0 12px; }
+label.opt {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; cursor: pointer;
+}
+label.opt:hover { border-color: #b7c8da; }
+label.opt.correct { background: var(--ok-bg); border-color: #9fd0b3; }
+label.opt.wrong { background: var(--bad-bg); border-color: #f0b4ae; }
+label.opt input { margin-top: 3px; }
+textarea, input[type=text] {
+  width: 100%; border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; font: inherit; background: #fff;
+}
+.scheme {
+  margin: 10px 0 14px; max-width: 440px; font-size: 15px;
+}
+.scheme .box, .scheme input {
+  border: 2px solid var(--accent); border-radius: 10px; padding: 10px 8px;
+  text-align: center; background: #fff; font-weight: 700; width: 100%;
+}
+.scheme .box { color: var(--accent); }
+.scheme input { font: 700 15px/1.2 "Segoe UI", system-ui, sans-serif; }
+.scheme input::placeholder { color: #9aa8b8; font-weight: 800; font-size: 18px; }
+.scheme .top { max-width: 220px; margin: 0 auto; }
+.scheme .arrows-2 {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  text-align: center; color: var(--accent); font-size: 20px; line-height: 1; margin: 2px 0;
+}
+.scheme .mid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.scheme .mid > input { height: 42px; box-sizing: border-box; }
+.scheme .right-branch { display: grid; gap: 2px; }
+.scheme .right-branch > input,
+.scheme .leaves input { height: 42px; box-sizing: border-box; }
+.scheme .top { height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.scheme .arrows-under {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  text-align: center; color: var(--accent); font-size: 18px; line-height: 1;
+}
+.scheme .leaves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+button.check {
+  border: 0; background: var(--accent); color: #fff; padding: 10px 16px;
+}
+button.show-ans {
+  border: 1px solid #c9b48a; background: var(--teach-bg); color: var(--teach); padding: 10px 16px;
+}
+.feedback {
+  display: none; margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  font-size: 15px; line-height: 1.5;
+}
+.feedback.show { display: block; }
+.feedback.ok { background: var(--ok-bg); color: #0f5a34; }
+.feedback.bad { background: var(--bad-bg); color: #7a241c; }
+.explain {
+  display: none; margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+  background: var(--teach-bg); color: var(--teach); border: 1px solid #edd9a8;
+}
+.explain.show { display: block; }
+.explain h3 { margin: 0 0 8px; font-size: 15px; }
+.explain p, .explain li { margin: 0 0 8px; }
+.explain ul { margin: 0 0 8px; padding-left: 18px; }
+.punnett {
+  border-collapse: collapse; margin: 10px 0; background: #fff; font-size: 14px;
+}
+.punnett th, .punnett td {
+  border: 1px solid #c9b48a; padding: 6px 8px; text-align: center;
+}
+.punnett th { background: #f7edd6; }
+.nav {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; flex-wrap: wrap;
+}
+button.nav-btn {
+  border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 10px 14px;
+}
+button.nav-btn:disabled { opacity: .45; cursor: default; }
+.summary { display: none; }
+.summary.show { display: block; }
+.tip {
+  margin: 0 0 12px; padding: 10px 12px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent); font-size: 14px;
+}
+.jump {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px;
+  padding: 10px 12px; background: var(--paper); border: 1px solid var(--line);
+  border-radius: 16px; position: sticky; top: 8px; z-index: 5;
+  box-shadow: var(--shadow);
+}
+button.jump-btn {
+  appearance: none; min-width: 40px; height: 40px; padding: 0 8px;
+  border-radius: 12px; border: 1px solid var(--line); background: #fff;
+  color: var(--ink); font: 800 14px/1 "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+button.jump-btn:hover { border-color: #b7c8da; background: var(--accent-soft); }
+button.jump-btn.current {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+button.jump-btn.ok {
+  background: var(--ok-bg); border-color: #9fd0b3; color: var(--ok);
+}
+button.jump-btn.ok.current { background: var(--ok); color: #fff; border-color: var(--ok); }
+button.jump-btn.bad {
+  background: var(--bad-bg); border-color: #f0b4ae; color: var(--bad);
+}
+button.jump-btn.bad.current { background: var(--bad); color: #fff; border-color: var(--bad); }
+@media print {
+  body { background: #fff; }
+  .top, .actions, .nav, .jump, button { display: none !important; }
+  .explain { display: block !important; }
+  .card { break-inside: avoid; box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <span class="pill">Биология · упражнение</span>
+      <span class="score-live" id="scoreLive">0 / 0</span>
+    </div>
+    <button class="reset-top" type="button" id="resetBtn">Отначало</button>
+  </div>
+
+  <div class="hero" id="hero">
+    <h1>Наследственост и изменчивост — I група</h1>
+    <p>Упражнение за поправка. Отговори → Провери → чети обяснението внимателно. Задачите по генетика са разписани стъпка по стъпка.</p>
+  </div>
+
+  <div class="jump" id="jumpBar" aria-label="Номера на задачите"></div>
+  <div id="quiz"></div>
+
+  <div class="card summary" id="summary">
+    <div class="qnum">Край</div>
+    <p class="qtext" id="summaryText"></p>
+    <div class="actions">
+      <button class="check" type="button" id="againBtn">Пробвай пак</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    id: 1,
+    type: "single",
+    points: 1,
+    text: "Алелът е:",
+    options: [
+      { key: "а", label: "основна единица на изменчивостта" },
+      { key: "б", label: "понятие, свързано с определянето на пола" },
+      { key: "в", label: "понятие, тъждествено с понятието ген" },
+      { key: "г", label: "структурна форма (състояние) на даден ген" }
+    ],
+    answer: "г",
+    explain: `<h3>Алел — просто</h3>
+      <p>Генът е „мястото/инструкцията“ за един признак (напр. дължина на мигли).</p>
+      <p><strong>Алелът</strong> е <em>вариантът</em> на този ген — напр. „дълги“ (A) или „къси“ (a).</p>
+      <p>Затова верният отговор е <strong>г)</strong>: структурна форма (състояние) на даден ген.</p>
+      <p>Не бъркай: алел ≠ цялата ДНК; алел ≠ същото като „ген“ (генът е по-общото, алелът е конкретният му вариант).</p>`
+  },
+  {
+    id: 2,
+    type: "single",
+    points: 1,
+    text: "При една двойка алтернативни белези дълги–къси мигли дългите мигли са доминантен белег. Може ли на родители с къси мигли да им се роди дете с дълги мигли?",
+    options: [
+      { key: "а", label: "възможно е" },
+      { key: "б", label: "не е възможно" },
+      { key: "в", label: "не може да се определи" },
+      { key: "г", label: "има вероятност" }
+    ],
+    answer: "б",
+    explain: `<h3>Ключът: какво носи родителят с къси мигли</h3>
+      <p>Дълги = <strong>доминантни</strong> (A). Къси = <strong>рецесивни</strong> (a).</p>
+      <p>За да имаш къси мигли, трябва да си <code>aa</code> (ако имаше дори едно A, щяха да са дълги).</p>
+      <p>Двама родители с къси мигли: <code>aa × aa</code>.</p>
+      <p>Всеки дава само <code>a</code> → децата са само <code>aa</code> → пак къси мигли.</p>
+      <p><strong>Няма как да се роди дете с дълги</strong>, защото никой не може да даде алел A. Отговор: <strong>б)</strong>.</p>`
+  },
+  {
+    id: 3,
+    type: "single",
+    points: 1,
+    text: "Мутациите са:",
+    options: [
+      { key: "а", label: "наследствени" },
+      { key: "б", label: "ненаследствени" },
+      { key: "в", label: "обратими" },
+      { key: "г", label: "масови" }
+    ],
+    answer: "а",
+    explain: `<h3>Мутация vs модификация</h3>
+      <p><strong>Мутациите</strong> променят наследствената информация → предават се на поколенията → са <strong>наследствени</strong>.</p>
+      <p>Ненаследствени / обратими / „масови“ (от средата) са по-скоро <em>модификациите</em>.</p>`
+  },
+  {
+    id: 4,
+    type: "text2",
+    points: 4,
+    text: "Попълнете липсващите понятия:",
+    prompts: [
+      { key: "a", label: "1. Съвкупността от всички гени в даден организъм се нарича…", accept: ["генотип"] },
+      { key: "b", label: "2. Фенотипът е…", accept: ["външн", "белез", "прояв"] },
+      { key: "c", label: "3. В даден индивид всеки ген съществува под формата на структурни състояния, наречени…", accept: ["алел"] },
+      { key: "d", label: "4. Свойството на организмите да придобиват нови белези се нарича…", accept: ["изменчив"] }
+    ],
+    model: {
+      a: "генотип",
+      b: "съвкупността от външните (видимите) белези / проявите на гените",
+      c: "алели",
+      d: "изменчивост"
+    },
+    explain: `<h3>Четири думи, които трябва да държиш</h3>
+      <ol>
+        <li><strong>Генотип</strong> = всичките гени (не „ДНК“ като дума за отговор — пиши <em>генотип</em>).</li>
+        <li><strong>Фенотип</strong> = какво се вижда отвън (белезите).</li>
+        <li><strong>Алели</strong> = вариантите на един ген.</li>
+        <li><strong>Изменчивост</strong> = свойството да се появяват нови белези.</li>
+      </ol>
+      <p>Честа грешка: да се напише „ДНК“ вместо генотип. ДНК е веществото; генотипът е наборът от гени.</p>`
+  },
+  {
+    id: 5,
+    type: "genetics",
+    points: 4,
+    text: "Дължината на ушите при зайците се определя от доминантния алел (A), а късите уши — от рецесивния алел (a). Друг ген определя цвета на козината — черният цвят (B) доминира над белия (b). Какви гамети образуват родителските индивиди и какво е разпадането по фенотип и генотип в потомството при кръстосване на бял женски заек с дълги уши, хетерозиготен по ген A, и бял мъжки заек с къси уши?",
+    fields: [
+      { key: "fg", label: "Генотип на женския заек (бял, дълги уши, хетерозиготен по A)", hint: "Aabb" },
+      { key: "mg", label: "Генотип на мъжкия заек (бял, къси уши)", hint: "aabb" },
+      { key: "fgam", label: "Гамети на женския", hint: "Ab, ab" },
+      { key: "mgam", label: "Гамети на мъжкия", hint: "ab" },
+      { key: "n", label: "Разпадане (генотипове и отношение)", hint: "Aabb : aabb = 1:1" }
+    ],
+    explain: `<h3>Задача 5 — стъпка по стъпка (тук често се греши!)</h3>
+      <p><strong>Стъпка 1. Легенда</strong></p>
+      <ul>
+        <li>A = дълги уши; a = къси</li>
+        <li>B = черен; b = бял</li>
+      </ul>
+      <p><strong>Стъпка 2. Преведи родителите на генотипове</strong> (не пиши само „AB“ — това е гамета, не индивид!)</p>
+      <ul>
+        <li>Женски: бял → <code>bb</code>; дълги + хетерозиготен по A → <code>Aa</code> → <strong>Aabb</strong></li>
+        <li>Мъжки: бял → <code>bb</code>; къси уши → <code>aa</code> → <strong>aabb</strong></li>
+      </ul>
+      <p><strong>Стъпка 3. Гамети</strong> (по един алел от всеки ген)</p>
+      <ul>
+        <li>♀ <code>Aabb</code> → <code>Ab</code> и <code>ab</code></li>
+        <li>♂ <code>aabb</code> → само <code>ab</code></li>
+      </ul>
+      <p><strong>Стъпка 4. Потомство</strong></p>
+      <table class="punnett">
+        <tr><th></th><th>ab (мъжки)</th></tr>
+        <tr><th>Ab</th><td>Aabb — дълги бели</td></tr>
+        <tr><th>ab</th><td>aabb — къси бели</td></tr>
+      </table>
+      <p><strong>Извод:</strong> генотипове <code>Aabb : aabb = 1 : 1</code>; фенотипове дълги бели : къси бели = <strong>1 : 1</strong>.</p>
+      <p style="margin-top:10px;padding-top:8px;border-top:1px dashed #c9b48a;font-size:14px"><em>Допълнително:</em> <strong>гамети</strong> = полови клетки. В задачата означават какви алели носи яйцеклетката/сперматозоидът.</p>`
+  },
+  {
+    id: 6,
+    type: "single",
+    points: 1,
+    text: "Кръвните групи се определят от:",
+    options: [
+      { key: "а", label: "смесена наследственост" },
+      { key: "б", label: "пълно доминиране" },
+      { key: "в", label: "междинна наследственост" },
+      { key: "г", label: "кодоминиране" }
+    ],
+    answer: "г",
+    explain: `<h3>Защо кодоминиране</h3>
+      <p>При група <strong>АВ</strong> и двата алела I<sup>A</sup> и I<sup>B</sup> се проявяват заедно — никой не „скрива“ другия. Това е <strong>кодоминиране</strong>.</p>
+      <p>(I<sup>0</sup> е рецесивен спрямо тях.)</p>`
+  },
+  {
+    id: 7,
+    type: "text2",
+    points: 6,
+    text: "Довършете определенията:",
+    prompts: [
+      { key: "a", label: "а) Наследственост е…", accept: ["предава", "белез", "поколен"] },
+      { key: "b", label: "б) Първи закон на Мендел гласи…", accept: ["единообраз", "хибрид", "f1"] }
+    ],
+    model: {
+      a: "свойството на организмите да предават своите белези на поколенията.",
+      b: "закон за единообразието на индивидите от първото хибридно поколение (F1)."
+    },
+    explain: `<h3>Наследственост и I закон на Мендел</h3>
+      <p><strong>Наследственост</strong> = предаване на белези от родители към деца.</p>
+      <p><strong>I закон (единообразие на F1):</strong> при кръстосване на две чисти линии, различаващи се по един белег, всички индивиди в F1 са еднакви (единообразни) по този белег.</p>
+      <p>Пример: AA × aa → всички F1 са Aa и изглеждат като доминантния родител.</p>`
+  },
+  {
+    id: 8,
+    type: "single",
+    points: 1,
+    text: "Измененията, които не се унаследяват, се означават като:",
+    options: [
+      { key: "а", label: "мутации" },
+      { key: "б", label: "комбинации" },
+      { key: "в", label: "модификации" },
+      { key: "г", label: "норма на реакция" }
+    ],
+    answer: "в",
+    explain: `<h3>Не се унаследяват = модификации</h3>
+      <p>Модификациите са промени от средата (температура, хранене…) — <strong>не влизат в гените</strong>, затова не се предават на децата.</p>
+      <p>Мутациите се унаследяват.</p>`
+  },
+  {
+    id: 9,
+    type: "text2",
+    points: 2,
+    text: "Като имате предвид кръвногруповата система АВ0, запишете възможните генотипове на човек с кръвна група А.",
+    prompts: [
+      { key: "a", label: "Генотип 1", accept: ["iaia", "iai0", "ia0"] },
+      { key: "b", label: "Генотип 2", accept: ["iai0", "iaia", "ia0"] }
+    ],
+    model: {
+      a: "IᴬIᴬ (хомозигота)",
+      b: "IᴬI⁰ (хетерозигота)"
+    },
+    explain: `<h3>Група А — два възможни генотипа</h3>
+      <p>Алели: I<sup>A</sup>, I<sup>B</sup>, I<sup>0</sup>.</p>
+      <p>Група <strong>А</strong> означава, че имаш поне едно I<sup>A</sup> и <em>нямаш</em> I<sup>B</sup>:</p>
+      <ul>
+        <li><strong>I<sup>A</sup>I<sup>A</sup></strong></li>
+        <li><strong>I<sup>A</sup>I<sup>0</sup></strong></li>
+      </ul>
+      <p>Не пиши само „A“ или „AB“ — питат за <em>генотипове</em> (с I и горен индекс).</p>`
+  },
+  {
+    id: 10,
+    type: "single",
+    points: 2,
+    text: "Кои от посочените взаимодействия са между алели на различни гени (неалелни)?",
+    preface: "1. Пълно доминиране &nbsp; 2. Непълно доминиране &nbsp; 3. Епистатично &nbsp; 4. Полимерно",
+    options: [
+      { key: "а", label: "1 и 3" },
+      { key: "б", label: "1 и 4" },
+      { key: "в", label: "2 и 3" },
+      { key: "г", label: "3 и 4" }
+    ],
+    answer: "г",
+    explain: `<h3>Алелни vs неалелни</h3>
+      <p><strong>Алелни</strong> = в рамките на <em>един</em> ген: пълно и непълно доминиране (1 и 2).</p>
+      <p><strong>Неалелни</strong> = между <em>различни</em> гени: епистаза и полимерия (3 и 4).</p>
+      <p>Отговор: <strong>г) 3 и 4</strong>.</p>`
+  },
+  {
+    id: 11,
+    type: "multi_fill",
+    points: 3,
+    text: "Характеризирайте модификационната изменчивост. Изберете верните свойства, после попълнете: „Модификационната изменчивост е …“",
+    preface: "1. необратима &nbsp; 2. адаптивна &nbsp; 3. наследствена<br>4. индивидуална &nbsp; 5. обратима &nbsp; 6. ненаследствена",
+    options: [
+      { key: "1", label: "необратима" },
+      { key: "2", label: "адаптивна" },
+      { key: "3", label: "наследствена" },
+      { key: "4", label: "индивидуална" },
+      { key: "5", label: "обратима" },
+      { key: "6", label: "ненаследствена" }
+    ],
+    answer: ["2", "5", "6"],
+    fillPrompt: "Отговор: Модификационната изменчивост е …",
+    fillAccept: ["адаптив", "обратим", "ненаследствен"],
+    fillAlsoDigits: ["2", "5", "6"],
+    fillModel: "адаптивна, обратима и ненаследствена (2, 5, 6)",
+    explain: `<h3>Модификации — огледало на мутациите</h3>
+      <p>Модификациите идват от <strong>средата</strong>, не пипат гените.</p>
+      <ul>
+        <li><strong>2. адаптивна</strong> — помага за справяне със средата</li>
+        <li><strong>5. обратима</strong> — може да се върне, ако условието се смени</li>
+        <li><strong>6. ненаследствена</strong> — децата не я получават автоматично</li>
+      </ul>
+      <p><strong>Не слагай</strong> 1, 3, 4 — те са за <em>мутационната</em> (необратима, наследствена, индивидуална).</p>
+      <p>Попълваш: <strong>Модификационната изменчивост е адаптивна, обратима и ненаследствена</strong>.</p>`
+  },
+  {
+    id: 12,
+    type: "single",
+    points: 1,
+    text: "За разлика от мутациите модификациите:",
+    options: [
+      { key: "а", label: "се унаследяват" },
+      { key: "б", label: "засягат само фенотипа" },
+      { key: "в", label: "са необратими" },
+      { key: "г", label: "променят генотипа" }
+    ],
+    answer: "б",
+    explain: `<h3>Само фенотипът</h3>
+      <p>Мутациите пипат генотипа. Модификациите променят само <strong>фенотипа</strong> (външния вид), гените си остават същите.</p>`
+  },
+  {
+    id: 13,
+    type: "single",
+    points: 1,
+    text: "Полът на човека се определя (детерминира) при:",
+    options: [
+      { key: "а", label: "гаметогенезата" },
+      { key: "б", label: "оплождането" },
+      { key: "в", label: "дробенето" },
+      { key: "г", label: "гаструлацията" }
+    ],
+    answer: "б",
+    explain: `<h3>XY система</h3>
+      <p>Яйцеклетката винаги носи X. Сперматозоидът носи X или Y.</p>
+      <p>При <strong>оплождането</strong> се решава: XX (момиче) или XY (момче).</p>
+      <p style="margin-top:10px;padding-top:8px;border-top:1px dashed #c9b48a;font-size:14px"><em>Допълнително:</em> мъжът е XY → половината сперматозоиди с X, половината с Y. Затова пишем „X или Y“.</p>`
+  },
+  {
+    id: 14,
+    type: "genetics",
+    points: 5,
+    text: "При човека някои форми на катаракт и липсата на резци и горни кучешки зъби се определят от рецесивни автозомни гени — a и b съответно. Двете двойки алели са в различни хромозоми. В семейство бабата по майчина линия е с катаракт (по другите признаци нормална), а дядото по същата линия е без резци и горни кучешки зъби (по другите признаци нормален). Бабата и дядото по бащина линия и техните родственици са били здрави. Майката и бащата от този брак са фенотипно здрави. Какви са възможните генотипове и фенотипове на децата от този брак?",
+    fields: [
+      { key: "mom", label: "Най-вероятен генотип на майката (здрава, но носител)", hint: "AaBb" },
+      { key: "dad", label: "Генотип на бащата (здрави роднини)", hint: "AABB" },
+      { key: "kids", label: "Какви деца могат да се родят? (накратко)", hint: "всички здрави фенотипно; генотипове с A/a и B/b" }
+    ],
+    explain: `<h3>Задача 14 — бавно и ясно</h3>
+      <p><strong>Легенда:</strong> катаракт = <code>aa</code> (рецесивно); липса на резци = <code>bb</code> (рецесивно). Здравият фенотип има поне едно A и поне едно B.</p>
+      <p><strong>Майчина линия:</strong></p>
+      <ul>
+        <li>Баба с катаракт, иначе нормална → <code>aaB?</code>, най-често <code>aaBB</code> (ако няма данни за зъбите).</li>
+        <li>Дядо без резци, иначе нормален → <code>A?bb</code>, най-често <code>AAbb</code>.</li>
+        <li>Тяхната дъщеря (майката) е здрава → трябва да е взела A от дядото и B от бабата → носител <strong>AaBb</strong>.</li>
+      </ul>
+      <p><strong>Бащина линия:</strong> всички здрави, без болести в рода → най-вероятно <strong>AABB</strong> (не носи a/b).</p>
+      <p><strong>Кръстосване:</strong> майка <code>AaBb</code> × баща <code>AABB</code></p>
+      <ul>
+        <li>Децата винаги получават AB от бащата.</li>
+        <li>От майката: AB, Ab, aB или ab.</li>
+        <li>Генотипове на децата: <code>AABB, AABb, AaBB, AaBb</code> — всички с поне едно A и едно B.</li>
+      </ul>
+      <p><strong>Фенотип:</strong> всички деца са <strong>здрави</strong> (без катаракт и с нормални зъби). Част от тях обаче са скрити носители (Aa / Bb).</p>
+      <p>Ако в задачата приемат, че здравият баща също може да е носител — тогава трябва уточнение от условието; при „целият род здрав“ стандартно се взима AABB.</p>`
+  }
+];
+
+let idx = 0;
+const state = {};
+
+const quiz = document.getElementById("quiz");
+const summary = document.getElementById("summary");
+const scoreLive = document.getElementById("scoreLive");
+
+function norm(s) {
+  return (s || "").toLowerCase()
+    .replace(/[⁰0]/g, "0").replace(/і|і/g, "i")
+    .replace(/и\^?b|i\^b|ib/gi, "ib")
+    .replace(/и\^?a|i\^a|ia/gi, "ia")
+    .replace(/[^a-zа-я0-9]+/gi, "");
+}
+
+function scored() {
+  let got = 0, max = 0;
+  QUESTIONS.forEach(q => {
+    max += q.points;
+    if (state[q.id]?.ok) got += q.points;
+  });
+  return { got, max };
+}
+
+function updateScore() {
+  const { got, max } = scored();
+  const answered = QUESTIONS.filter(q => state[q.id]?.checked).length;
+  scoreLive.textContent = `${got} т. · ${answered}/${QUESTIONS.length}`;
+}
+
+function saveDraft() {
+  const q = QUESTIONS[idx];
+  if (!q || summary.classList.contains("show")) return;
+  const choice = readValues(q);
+  state[q.id] = state[q.id] || {};
+  if (q.type === "single" || q.type === "multi") {
+    if (choice != null && !(Array.isArray(choice) && choice.length === 0)) {
+      state[q.id].choice = choice;
+    }
+  } else if (q.type === "multi_fill") {
+    const boxes = [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(e => e.value);
+    const fillEl = document.querySelector("[data-k=fill]");
+    state[q.id].choice = boxes;
+    state[q.id].values = { fill: fillEl ? fillEl.value.trim() : (state[q.id].values?.fill || "") };
+  } else if (choice && typeof choice === "object") {
+    state[q.id].values = { ...(state[q.id].values || {}), ...choice };
+  }
+}
+
+function goTo(i) {
+  saveDraft();
+  idx = Math.max(0, Math.min(QUESTIONS.length - 1, i));
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderJump() {
+  const bar = document.getElementById("jumpBar");
+  bar.innerHTML = QUESTIONS.map((q, i) => {
+    const st = state[q.id] || {};
+    let cls = "jump-btn";
+    if (i === idx && !summary.classList.contains("show")) cls += " current";
+    if (st.checked) cls += st.ok ? " ok" : " bad";
+    return `<button type="button" class="${cls}" data-i="${i}" title="Задача ${q.id}">${q.id}</button>`;
+  }).join("");
+  bar.querySelectorAll("button").forEach(btn => {
+    btn.onclick = () => goTo(+btn.dataset.i);
+  });
+}
+
+function render() {
+  summary.classList.remove("show");
+  quiz.style.display = "block";
+  document.getElementById("jumpBar").style.display = "flex";
+  const q = QUESTIONS[idx];
+  const st = state[q.id] || {};
+  let body = "";
+
+  if (q.preface) body += `<p class="tip">${q.preface}</p>`;
+
+  if (q.type === "single") {
+    body += `<div class="options">` + q.options.map(o => {
+      let cls = "opt";
+      if (st.checked) {
+        if (o.key === q.answer) cls += " correct";
+        else if (st.choice === o.key) cls += " wrong";
+      }
+      return `<label class="${cls}"><input type="radio" name="q${q.id}" value="${o.key}" ${st.choice===o.key?"checked":""} ${st.checked?"disabled":""}><span><strong>${o.key})</strong> ${o.label}</span></label>`;
+    }).join("") + `</div>`;
+  }
+
+  if (q.type === "multi" || q.type === "multi_fill") {
+    body += `<div class="options">` + q.options.map(o => {
+      let cls = "opt";
+      const selected = (st.choice || []).includes(o.key);
+      if (st.checked) {
+        if (q.answer.includes(o.key)) cls += " correct";
+        else if (selected) cls += " wrong";
+      }
+      return `<label class="${cls}"><input type="checkbox" name="q${q.id}" value="${o.key}" ${selected?"checked":""} ${st.checked?"disabled":""}><span><strong>${o.key}.</strong> ${o.label}</span></label>`;
+    }).join("") + `</div>`;
+    if (q.type === "multi_fill") {
+      body += `<p style="margin:10px 0 4px;font-weight:700">${q.fillPrompt}</p>
+        <input type="text" data-k="fill" value="${(st.values&&st.values.fill)||""}" ${st.checked?"disabled":""} placeholder="напр. необратима, наследствена, индивидуална">`;
+    }
+  }
+
+  if (q.type === "text2") {
+    body += q.prompts.map(p => `
+      <p style="margin:8px 0 4px;font-weight:700">${p.label}</p>
+      <textarea rows="2" data-k="${p.key}" ${st.checked?"disabled":""}>${(st.values&&st.values[p.key])||""}</textarea>
+    `).join("");
+  }
+
+  if (q.type === "scheme") {
+    const v = st.values || {};
+    body += `<div class="scheme">
+      <div class="box top">Изменчивост</div>
+      <div class="arrows-2"><span>↓</span><span>↓</span></div>
+      <div class="mid">
+        <input data-k="p" placeholder="?" value="${v.p||""}" ${st.checked?"disabled":""}>
+        <div class="right-branch">
+          <input data-k="g" placeholder="?" value="${v.g||""}" ${st.checked?"disabled":""}>
+          <div class="arrows-under"><span>↓</span><span>↓</span></div>
+          <div class="leaves">
+            <input data-k="c" placeholder="?" value="${v.c||""}" ${st.checked?"disabled":""}>
+            <input data-k="m" placeholder="?" value="${v.m||""}" ${st.checked?"disabled":""}>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  if (q.type === "genetics") {
+    body += `<p class="tip">Попълни стъпките. Ако се затрудниш — „Покажи решението“ обяснява всичко.</p>`;
+    body += q.fields.map(f => `
+      <p style="margin:8px 0 4px;font-weight:700">${f.label}</p>
+      <input type="text" data-k="${f.key}" value="${(st.values&&st.values[f.key])||""}" ${st.checked?"disabled":""} placeholder="${f.hint || ""}">
+    `).join("");
+  }
+
+  const fbClass = st.checked ? (st.ok ? "ok" : "bad") : "";
+  const fbText = st.checked ? (st.ok ? "Верно ✓" : "Не е пълно / има грешка. Виж обяснението.") : "";
+
+  quiz.innerHTML = `
+    <div class="card">
+      <div class="qnum">Въпрос ${q.id} · ${q.points} т. · ${idx+1}/${QUESTIONS.length}</div>
+      <p class="qtext">${q.text}</p>
+      ${body}
+      <div class="actions">
+        <button class="check" type="button" id="checkBtn" ${st.checked?"disabled":""}>Провери</button>
+        <button class="show-ans" type="button" id="explainBtn">Покажи решението</button>
+      </div>
+      <div class="feedback ${fbClass} ${st.checked?"show":""}" id="feedback">${fbText}</div>
+      <div class="explain ${st.show?"show":""}" id="explain">${q.explain}${q.model?`<p><strong>Верен отговор:</strong><br>`+Object.keys(q.model).map(k=>k+') '+q.model[k]).join('<br>')+`</p>`:""}${q.fillModel?`<p><strong>Верен отговор:</strong> ${q.fillModel}</p>`:""}</div>
+      <div class="nav">
+        <button class="nav-btn" type="button" id="prevBtn" ${idx===0?"disabled":""}>← Назад</button>
+        <button class="nav-btn" type="button" id="nextBtn">${idx===QUESTIONS.length-1?"Към резултата →":"Напред →"}</button>
+      </div>
+    </div>`;
+
+  document.getElementById("checkBtn").onclick = checkCurrent;
+  document.getElementById("explainBtn").onclick = () => {
+    saveDraft();
+    state[q.id] = state[q.id] || {};
+    state[q.id].show = true;
+    render();
+  };
+  document.getElementById("prevBtn").onclick = () => goTo(idx - 1);
+  document.getElementById("nextBtn").onclick = () => {
+    if (idx >= QUESTIONS.length - 1) { saveDraft(); showSummary(); }
+    else goTo(idx + 1);
+  };
+  renderJump();
+  updateScore();
+}
+
+function readValues(q) {
+  if (q.type === "single") {
+    const el = document.querySelector(`input[name="q${q.id}"]:checked`);
+    return el ? el.value : null;
+  }
+  if (q.type === "multi") {
+    return [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(e => e.value);
+  }
+  if (q.type === "multi_fill") {
+    return {
+      choice: [...document.querySelectorAll(`input[name="q${q.id}"]:checked`)].map(e => e.value),
+      fill: (document.querySelector("[data-k=fill]") || {}).value?.trim() || ""
+    };
+  }
+  const values = {};
+  document.querySelectorAll("[data-k]").forEach(el => { values[el.dataset.k] = el.value.trim(); });
+  return values;
+}
+
+function checkCurrent() {
+  const q = QUESTIONS[idx];
+  const choice = readValues(q);
+  let ok = false;
+
+  if (q.type === "single") ok = choice === q.answer;
+  if (q.type === "multi") {
+    const a = [...q.answer].sort().join(",");
+    const b = [...(choice||[])].sort().join(",");
+    ok = a === b;
+  }
+  if (q.type === "multi_fill") {
+    const a = [...q.answer].sort().join(",");
+    const b = [...(choice.choice||[])].sort().join(",");
+    const boxesOk = a === b;
+    const fill = norm(choice.fill || "");
+    const wordsOk = (q.fillAccept || []).every(w => fill.includes(norm(w)));
+    const digitsOk = (q.fillAlsoDigits || []).every(d => (choice.fill || "").includes(d))
+      && (q.fillAlsoDigits || []).length > 0
+      && (choice.fill || "").replace(/[^0-9]/g, "").length <= 4;
+    const fillOk = wordsOk || digitsOk;
+    ok = boxesOk && fillOk && (choice.fill || "").length > 2;
+  }
+  if (q.type === "text2") {
+    ok = q.prompts.every(p => {
+      const t = norm(choice[p.key]);
+      return p.accept.some(word => t.includes(norm(word)));
+    });
+    if (q.id === 9) {
+      const all = norm((choice.a||"")+(choice.b||""));
+      ok = all.includes("ia") && (all.includes("0") || all.includes("iaia") || all.includes("iai"));
+    }
+  }
+  if (q.type === "scheme") {
+    ok = q.fields.every(f => {
+      const t = norm(choice[f.key]);
+      const answers = [f.answer, ...(f.also||[])].map(norm);
+      return answers.some(a => t.includes(a));
+    });
+  }
+  if (q.type === "genetics") {
+    const clean = s => (s || "").replace(/\s/g, "");
+    if (q.id === 5) {
+      ok = /^Aabb$/i.test(clean(choice.fg)) && /^aabb$/i.test(clean(choice.mg));
+    } else if (q.id === 14) {
+      ok = /^AaBb$/i.test(clean(choice.mom)) && /^AABB$/i.test(clean(choice.dad));
+    } else {
+      ok = q.fields.every(f => (choice[f.key] || "").length >= 2);
+    }
+  }
+
+  state[q.id] = {
+    ...(state[q.id]||{}),
+    choice: q.type === "multi_fill" ? choice.choice : choice,
+    values: q.type === "multi_fill"
+      ? { fill: choice.fill || "" }
+      : (typeof choice === "object" && !Array.isArray(choice) ? choice : state[q.id]?.values),
+    checked: true,
+    ok,
+    show: true
+  };
+  render();
+}
+
+function showSummary() {
+  quiz.style.display = "none";
+  document.getElementById("jumpBar").style.display = "flex";
+  const { got, max } = scored();
+  summary.classList.add("show");
+  document.getElementById("summaryText").innerHTML =
+    `Резултат: <strong>${got} от ${max} точки</strong>.<br>
+     Прегледай особено задачи 2, 4, 5, 9, 11 и 14 — там най-често се греши.<br>
+     Съвет: за генетика първо пиши генотиповете на родителите, после гаметите, после решетката.<br>
+     Или кликни номер горе, за да се върнеш към задача.`;
+  renderJump();
+  updateScore();
+}
+
+document.getElementById("resetBtn").onclick = () => {
+  Object.keys(state).forEach(k => delete state[k]);
+  idx = 0;
+  render();
+};
+document.getElementById("againBtn").onclick = () => {
+  Object.keys(state).forEach(k => delete state[k]);
+  idx = 0;
+  render();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -28,6 +28,10 @@
     { "source": "/biologia-nasledstvenost", "destination": "/biologia-nasledstvenost.html" },
     { "source": "/biologia-nasledstvenost-pechat.html", "destination": "/biologia-nasledstvenost-pechat.html" },
     { "source": "/biologia-nasledstvenost-pechat", "destination": "/biologia-nasledstvenost-pechat.html" },
-    { "source": "/((?!api/|filosofia-logika|biologia-nasledstvenost).*)", "destination": "/index.html" }
+    { "source": "/biologia-grupa1.html", "destination": "/biologia-grupa1.html" },
+    { "source": "/biologia-grupa1", "destination": "/biologia-grupa1.html" },
+    { "source": "/biologia-grupa1-pechat.html", "destination": "/biologia-grupa1-pechat.html" },
+    { "source": "/biologia-grupa1-pechat", "destination": "/biologia-grupa1-pechat.html" },
+    { "source": "/((?!api/|filosofia-logika|biologia-nasledstvenost|biologia-grupa1).*)", "destination": "/index.html" }
   ]
 }
